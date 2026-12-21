@@ -6,6 +6,7 @@
 <title>כמה עמוס? — גרסה עם מפה אמיתית</title>
 <meta name="claude:search" content="אפליקציית ווב בעברית שמראה כמה עמוס עכשיו בברים, מועדונים, חופים, מסעדות, חניונים ורחובות ואזורי בילוי במרכז הארץ. כל מקום מציג מד עומס באחוזים, סטטוס וגרף שעות אופייניות, ומשתמשים מדווחים על העומס בלחיצה. כל אחד יכול להציע מקום חדש, ובדיקת AI עם חיפוש ברשת מאשרת אוטומטית מקומות אמיתיים ומעריכה את שעות העומס שלהם. עיצוב כהה לנייד בסגנון Waze.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -29,6 +30,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .logo{font-weight:900;font-size:21px;letter-spacing:-.5px}
 .logo span{color:var(--acc)}
 .demo{font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+#cfgbadge{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:4px 7px;font-size:12px}
 #agebadge{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:4px 7px;font-size:12px}
 #langsel{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:4px 6px;font-size:12px;font-family:inherit}
 .clock{margin-inline-start:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -36,6 +38,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 <header class="top"><div class="wrap">
   <div class="logo" id="logo">כמה עמוס?</div>
   <div class="demo" id="demobadge">נתוני דמו</div>
+  <button id="cfgbadge" aria-label="settings">⚙</button>
   <button id="agebadge" aria-label="age">🎂</button>
   <select id="langsel" aria-label="Language"><option value="he">עב</option><option value="en">EN</option><option value="ar">ع</option><option value="ru">RU</option><option value="fr">FR</option></select>
   <div class="clock" id="clock">--:--</div>
@@ -275,6 +278,22 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <a class="primary" id="advbtn" style="display:block;text-align:center;text-decoration:none" href="#"></a>
     <div class="dsub" id="advmail" style="text-align:center;margin-top:8px"></div>
     <button class="close" data-x="1" id="advclose"></button>
+  </div>
+</div>
+
+<div class="sheet" id="cfgsheet" role="dialog" aria-modal="true">
+  <div class="scrim" data-x="1"></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="dname">חיבור שרת דיווחים</div>
+    <div class="dsub">מתוך Supabase: Settings ← API. נשמר במכשיר שלך, ואפשר להוריד מכאן קובץ מוכן להעלאה.</div>
+    <div style="height:16px"></div>
+    <input class="fld" id="cfg-url" placeholder="Project URL" autocomplete="off" spellcheck="false">
+    <input class="fld" id="cfg-key" placeholder="anon public key" autocomplete="off" spellcheck="false">
+    <div class="err" id="cfg-msg"></div>
+    <button class="primary" id="cfg-save">שמירה ובדיקה</button>
+    <button class="close" id="cfg-dl">הורדת config.js</button>
+    <button class="close" data-x="1">סגירה</button>
   </div>
 </div>
 
@@ -536,6 +555,34 @@ const PROMO={'דיזי פרישדון|תל אביב':{until:'2027-01-31'}}; // �
 const ADMAIL='liamalkoby@gmail.com';
 const isPromo=v=>{const e=PROMO[v.n+'|'+v.a];
  return !!e&&(!e.until||new Date(e.until)>=new Date())};
+// ===== דיווחים משותפים =====
+// הדבק כאן את שתי השורות מ-Supabase (Project URL ו-anon key). ריק = דיווחים נשמרים מקומית בלבד.
+let LOCALCFG=null;try{LOCALCFG=JSON.parse(localStorage.getItem('crowd-cfg')||'null')}catch(e){}
+const API={url:(LOCALCFG&&LOCALCFG.url)||(window.CROWD_API&&window.CROWD_API.url)||'',
+           key:(LOCALCFG&&LOCALCFG.key)||(window.CROWD_API&&window.CROWD_API.key)||''};
+const apiOn=()=>!!(API.url&&API.key);
+let remote=[],remoteAt=0;
+async function apiLoad(){
+ if(!apiOn())return;
+ try{
+  const since=new Date(Date.now()-30*864e5).toISOString();
+  const r=await fetch(API.url+'/rest/v1/reports?select=place,kind,val,val2,created_at&created_at=gte.'+since+'&order=created_at.desc&limit=5000',
+   {headers:{apikey:API.key,Authorization:'Bearer '+API.key}});
+  if(!r.ok)throw 0;
+  const rows=await r.json();
+  remote=rows.map(x=>({id:String(x.place||''),kind:String(x.kind||''),v:+x.val||0,b:+x.val2||0,t:Date.parse(x.created_at)||0}));
+  remoteAt=Date.now();paintList();
+ }catch(e){}
+}
+async function apiSend(place,kind,val,val2){
+ if(!apiOn())return false;
+ try{
+  const r=await fetch(API.url+'/rest/v1/reports',{method:'POST',
+   headers:{apikey:API.key,Authorization:'Bearer '+API.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+   body:JSON.stringify({place,kind,val,val2})});
+  return r.ok;
+ }catch(e){return false}
+}
 const UKEY='crowd-myage-v1';
 const BRACK=[[0,17],[18,24],[25,34],[35,44],[45,70]];
 let myAge=null;try{myAge=JSON.parse(localStorage.getItem(UKEY)||'null')}catch(e){}
@@ -556,11 +603,12 @@ function toggleFav(id){const i=favs.indexOf(id);
  try{localStorage.setItem(FKEY,JSON.stringify(favs))}catch(e){}
  toast(i>=0?T('tUnfav'):T('tFav'));paintList()}
 function ageShown(v){
- const mine=ageRep.filter(r=>r.id===v.id&&Date.now()-r.t<30*864e5);
+ const mine=ageRep.filter(r=>r.id===v.id&&Date.now()-r.t<30*864e5)
+  .concat(remote.filter(r=>r.kind==='age'&&r.id===v.id).map(r=>({a:r.v,b:r.b})));
  if(mine.length){const a=Math.round(mine.reduce((x,r)=>x+r.a,0)/mine.length),
   b=Math.round(mine.reduce((x,r)=>x+r.b,0)/mine.length);return{r:[a,b],src:'rep'}}
  const base=ageOf(v);return base?{r:base,src:'est'}:null}
-function reportAge(id,a,b){ageRep.push({id,a,b,t:Date.now()});
+function reportAge(id,a,b){ageRep.push({id,a,b,t:Date.now()});apiSend(id,'age',a,b).then(ok=>{if(ok)setTimeout(apiLoad,600)});
  try{localStorage.setItem(AKEY,JSON.stringify(ageRep))}catch(e){}
  closeAll();toast(T('tRep'));paintList()}
 
@@ -698,7 +746,10 @@ function typical(v,h,d){
  const f=dayf(v.p||v.c,nd),k=(typeof v.k==='number'?v.k:80)/100;
  const p=Array.isArray(v.h)&&v.h.length===24?v.h:(PAT[v.p]||PAT[v.c]||PAT.rest);
  return Math.max(1,Math.min(100,Math.round(p[hh]*f*k)))}
-function fresh(id){const t=Date.now();return reports.filter(r=>r.id===id&&t-r.t<90*6e4)}
+function fresh(id){const t=Date.now();
+ const mine=reports.filter(r=>r.id===id&&t-r.t<90*6e4);
+ const theirs=remote.filter(r=>r.kind==='crowd'&&r.id===id&&t-r.t<90*6e4);
+ return mine.concat(theirs).sort((a,b)=>a.t-b.t)}
 function level(v){const h=now().getHours(),f=fresh(v.id);
  if(!isOpen(v,h))return{p:0,src:null,closed:true};
  const base=typical(v,h);
@@ -848,7 +899,7 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  el('rbtns').querySelectorAll('.rb').forEach(b=>b.onclick=()=>report(id,+b.dataset.v));
  open_('sheet');
 }
-function report(id,v){reports.push({id,v,t:Date.now()});
+function report(id,v){reports.push({id,v,t:Date.now()});apiSend(id,'crowd',v,0).then(ok=>{if(ok)setTimeout(apiLoad,600)});
  reports=reports.filter(r=>Date.now()-r.t<24*36e5);
  try{localStorage.setItem(KEY,JSON.stringify(reports))}catch(e){}
  closeAll();paintList();toast(T('tRep'))}
@@ -965,11 +1016,34 @@ function start(s){if(s&&s.cat)st={...st,...s};
  if(!myAge)setTimeout(askAge,400);
  const ab=el('agebadge');if(ab)ab.onclick=askAge;
  const ao=el('advopen');if(ao)ao.onclick=()=>el('advsheet').dataset.open='1';
+ const cb=el('cfgbadge');
+ if(cb)cb.onclick=()=>{el('cfg-url').value=API.url;el('cfg-key').value=API.key;
+  el('cfg-msg').textContent='';el('cfgsheet').dataset.open='1'};
+ const cfgText=()=>'window.CROWD_API = {\n  url: "'+el('cfg-url').value.trim()+'",\n  key: "'+el('cfg-key').value.trim()+'"\n};\n';
+ const sv=el('cfg-save');
+ if(sv)sv.onclick=async()=>{
+  const u=el('cfg-url').value.trim().replace(/\/$/,''),k=el('cfg-key').value.trim();
+  if(!u||!k){el('cfg-msg').textContent='צריך את שני הערכים';return}
+  try{localStorage.setItem('crowd-cfg',JSON.stringify({url:u,key:k}))}catch(e){}
+  API.url=u;API.key=k;
+  el('cfg-msg').style.color='var(--dim)';el('cfg-msg').textContent='בודק…';
+  try{const r=await fetch(u+'/rest/v1/reports?select=place&limit=1',{headers:{apikey:k,Authorization:'Bearer '+k}});
+   el('cfg-msg').style.color=r.ok?'var(--ok)':'var(--max)';
+   el('cfg-msg').textContent=r.ok?'מחובר — הדיווחים משותפים':'השרת החזיר שגיאה '+r.status+' (בדוק שהטבלה reports נוצרה)';
+   if(r.ok)apiLoad();
+  }catch(e){el('cfg-msg').style.color='var(--max)';el('cfg-msg').textContent='אין חיבור לשרת — בדוק את ה-URL'}};
+ const dl=el('cfg-dl');
+ if(dl)dl.onclick=()=>{try{
+   const b=new Blob([cfgText()],{type:'text/javascript'}),a=document.createElement('a');
+   a.href=URL.createObjectURL(b);a.download='config.js';document.body.appendChild(a);a.click();
+   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  }catch(e){el('cfg-msg').textContent='ההורדה נחסמה בדפדפן הזה'}};
  const ls=el('langsel');if(ls)ls.onchange=e=>setLang(e.target.value);
  const gc=el('gocheck');if(gc)gc.textContent=T('check');
  paintTabs();paintAreas();paintList();tick();
  el('sort').setAttribute('aria-pressed',st.sort!==false);el('sort').textContent=SORTN()[st.sort];
  setInterval(()=>{tick();paintList()},60000);
+ apiLoad();setInterval(apiLoad,90000);
  addEventListener('claude:export',e=>e.detail.setRows('#list',all().map(v=>{const{p}=level(v);
   return{'מקום':v.n,'אזור':v.a,'קטגוריה':CN(v.c),'עומס':p+'%','סטטוס':lvl(p).n}})));
  window.claude?.hot?.snapshot(()=>({cat:st.cat,area:st.area,sort:st.sort}));
