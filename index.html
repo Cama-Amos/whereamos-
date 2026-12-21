@@ -29,12 +29,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .logo{font-weight:900;font-size:21px;letter-spacing:-.5px}
 .logo span{color:var(--acc)}
 .demo{font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+#agebadge{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:4px 7px;font-size:12px}
 #langsel{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:4px 6px;font-size:12px;font-family:inherit}
 .clock{margin-inline-start:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 </style>
 <header class="top"><div class="wrap">
   <div class="logo" id="logo">כמה עמוס?</div>
   <div class="demo" id="demobadge">נתוני דמו</div>
+  <button id="agebadge" aria-label="age">🎂</button>
   <select id="langsel" aria-label="Language"><option value="he">עב</option><option value="en">EN</option><option value="ar">ع</option><option value="ru">RU</option><option value="fr">FR</option></select>
   <div class="clock" id="clock">--:--</div>
 </div></header>
@@ -64,6 +66,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <div class="tabs" id="tabs"></div>
   <div class="row2">
     <select class="sel" id="area" aria-label="אזור"></select>
+    <button class="sortbtn" id="favbtn" aria-pressed="false">☆</button>
     <button class="sortbtn" id="sort" aria-pressed="false">לפי שם א-ת</button>
   </div>
 </div></section>
@@ -102,6 +105,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .card:active{border-color:var(--acc)}
 .chead{display:flex;align-items:baseline;gap:8px}
 .cname{font-weight:700;font-size:16px}
+.star{font-size:17px;color:var(--dim);line-height:1;padding:2px 4px}
+.star.on{color:var(--mid)}
 .new{font-size:9px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:1px 6px}
 .shut{font-size:9px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 6px}
 .card[data-closed="1"] .cname{color:var(--dim)}
@@ -125,11 +130,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 <main class="wrap"><div class="list" id="list"></div></main>
 
 <style>
+.advlink{width:100%;margin-top:14px;padding:13px;border-radius:14px;background:var(--card);border:1px solid var(--mid);color:var(--mid);font-weight:700;font-size:14px}
 .note{color:var(--dim);font-size:12px;line-height:1.7;margin-top:22px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:max(16px,calc(50% - 266px));z-index:30;background:var(--acc);color:#04121a;font-weight:900;font-size:15px;padding:15px 22px;border-radius:99px;box-shadow:0 8px 24px #0006}
 .fab:active{transform:scale(.96)}
 </style>
-<div class="wrap"><p class="note" id="note">הסולם כאן <b>מוחלט</b>: 100% זה ממש אין איפה לדרוך, ולא "השיא של המקום". מקום שקט בשיא שלו יישאר ירוק. הנתונים הם <b>הערכה</b>, לא מדידה: דפוס שעות אופייני לכל סוג מקום, ולמקומות שנוספו — הערכת AI לפי מידע מהרשת. דיווחי עומס נשמרים בדפדפן שלך בלבד. מקום שתציע עובר בדיקת AI שמחפשת ברשת אם הוא קיים באמת; אם כן הוא מאושר אוטומטית, ואם לא — עובר לבדיקה ידנית.</p></div>
+<div class="wrap"><button class="advlink" id="advopen"></button>
+<p class="note" id="note">הסולם כאן <b>מוחלט</b>: 100% זה ממש אין איפה לדרוך, ולא "השיא של המקום". מקום שקט בשיא שלו יישאר ירוק. הנתונים הם <b>הערכה</b>, לא מדידה: דפוס שעות אופייני לכל סוג מקום, ולמקומות שנוספו — הערכת AI לפי מידע מהרשת. דיווחי עומס נשמרים בדפדפן שלך בלבד. מקום שתציע עובר בדיקת AI שמחפשת ברשת אם הוא קיים באמת; אם כן הוא מאושר אוטומטית, ואם לא — עובר לבדיקה ידנית.</p></div>
 </div>
 
 <button class="fab" id="fab">+ הוסף מקום</button>
@@ -166,6 +173,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .legend span{display:flex;align-items:center;gap:4px}
 .legend i{width:9px;height:9px;border-radius:3px;display:block}
 .rtit{font-size:14px;font-weight:700;margin:18px 0 9px}
+.agebox{margin-top:16px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.agehead{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--dim)}
+.ageval{font-size:19px;font-weight:900;color:var(--tx);font-variant-numeric:tabular-nums}
+.agebtns{display:flex;gap:6px;margin-top:10px}
+.pick{width:100%;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700;margin-bottom:8px;text-align:center}
+.promo{font-size:9px;font-weight:700;color:#8a6500;background:var(--mid);border-radius:99px;padding:1px 6px}
+.card:has(.promo){border-color:var(--mid)}
+.fits{font-size:9px;font-weight:700;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:1px 6px}
+.adult{font-size:9px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 6px}
+.ab{flex:1;padding:9px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:700;text-align:center}
 .rbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .rb{padding:14px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;text-align:center}
 .rb:active{transform:scale(.97)}
@@ -199,6 +216,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="read" id="read"></div>
     <div class="legend" id="legend"><span><i style="background:var(--ok)"></i>ריק</span><span><i style="background:var(--mid)"></i>נעים</span><span><i style="background:var(--hot)"></i>עמוס</span><span><i style="background:var(--max)"></i>מפוצץ</span></div>
     <div class="src" id="dsrc"></div>
+    <div class="agebox" id="agebox"></div>
     <div class="rtit" id="reptit"></div>
     <div class="rbtns" id="rbtns"></div>
     <button class="close" data-x="1">סגירה</button>
@@ -234,6 +252,32 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   </div>
 </div>
 
+<div class="sheet" id="agesheet" role="dialog" aria-modal="true">
+  <div class="scrim"></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="dname" id="agetit"></div>
+    <div class="dsub" id="agewhy"></div>
+    <div style="height:16px"></div>
+    <div id="agepick"></div>
+    <button class="close" id="ageskip"></button>
+  </div>
+</div>
+
+<div class="sheet" id="advsheet" role="dialog" aria-modal="true">
+  <div class="scrim" data-x="1"></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="dname" id="advtit"></div>
+    <div class="dsub" id="advtxt" style="line-height:1.7;margin-top:10px"></div>
+    <div class="dsub" id="advnote" style="margin-top:12px"></div>
+    <div style="height:16px"></div>
+    <a class="primary" id="advbtn" style="display:block;text-align:center;text-decoration:none" href="#"></a>
+    <div class="dsub" id="advmail" style="text-align:center;margin-top:8px"></div>
+    <button class="close" data-x="1" id="advclose"></button>
+  </div>
+</div>
+
 <div class="toast" id="toast"><div id="toasttxt"></div></div>
 
 <script>
@@ -263,26 +307,26 @@ const DAY={
  park:[1,1.05,1.05,1.05,1.1,.85,.5]};
 const dayf=(c,d)=>(DAY[c]||[1,1,1,1,1,1,1])[d]??1;
 const BASE=[
- {n:'רוטשילד',c:'street',a:'תל אביב',p:'nightst',k:95},{n:'נחלת בנימין',c:'street',a:'תל אביב',p:'nightst',k:100},
+ {n:'רוטשילד',c:'street',a:'תל אביב',ag:[24,40],p:'nightst',k:95},{n:'נחלת בנימין',c:'street',a:'תל אביב',ag:[23,36],p:'nightst',k:100},
  {n:'דיזנגוף',c:'street',a:'תל אביב',p:'shop',k:75},{n:'אלנבי',c:'street',a:'תל אביב',p:'shop',k:80},
- {n:'לילינבלום',c:'street',a:'תל אביב',p:'nightst',k:85},{n:'פלורנטין',c:'street',a:'תל אביב',p:'nightst',k:80},
+ {n:'לילינבלום',c:'street',a:'תל אביב',ag:[25,40],p:'nightst',k:85},{n:'פלורנטין',c:'street',a:'תל אביב',ag:[21,33],p:'nightst',k:80},
  {n:'שוק הכרמל',c:'street',a:'תל אביב',p:'market',k:95},{n:'שרונה מרקט',c:'street',a:'תל אביב',k:85},
  {n:'נמל תל אביב',c:'street',a:'תל אביב',k:90},{n:'שוק הפשפשים',c:'street',a:'יפו',p:'market',k:85},
  {n:'נמל יפו',c:'street',a:'יפו',k:70},{n:'סוקולוב',c:'street',a:'רמת גן',p:'shop',k:65},
  {n:'ביאליק',c:'street',a:'רמת גן',p:'shop',k:55},{n:'רוטשילד',c:'street',a:'ראשון לציון',p:'shop',k:65},
  {n:'שדרות ירושלים',c:'street',a:'בת ים',p:'shop',k:60},{n:'הרצל',c:'street',a:'כפר סבא',p:'shop',k:55},
- {n:'פוגאזי',c:'club',a:'תל אביב',k:90},{n:'קלאב רפי',c:'club',a:'תל אביב',k:80},
- {n:'המקום',c:'club',a:'תל אביב',k:90},{n:'FOMA',c:'club',a:'תל אביב',k:70},
- {n:'התדר',c:'club',a:'תל אביב',k:95},
- {n:'שלוותא',c:'club',a:'תל אביב',k:95,o:[21,5]},{n:'אטלנטה',c:'club',a:'תל אביב',k:90},
- {n:'דופלקס',c:'club',a:'תל אביב',k:85},{n:'ארט קלאב',c:'club',a:'תל אביב',k:80},
- {n:'הקווסט',c:'club',a:'תל אביב',k:80},
- {n:'בר הצפון',c:'bar',a:'תל אביב',k:80},
- {n:'פורט סעיד',c:'bar',a:'תל אביב',k:95},{n:'המנזר',c:'bar',a:'תל אביב',k:85},
- {n:'לייבררי בר',c:'bar',a:'תל אביב',k:80},{n:'לוסי',c:'bar',a:'תל אביב',k:80},
- {n:'אודיופיל',c:'bar',a:'תל אביב',k:75},{n:'בוסר',c:'bar',a:'תל אביב',k:75},
- {n:'בר מימון',c:'bar',a:'תל אביב',k:75},{n:'סיד וננסי',c:'bar',a:'תל אביב',k:70},
- {n:'ביץ׳ קראפט',c:'bar',a:'תל אביב',k:75},{n:'מרלן בר',c:'bar',a:'גבעתיים',k:65},{n:'מרתף 21',c:'bar',a:'תל אביב',k:75},
+ {n:'פוגאזי',c:'club',a:'תל אביב',ag:[25,38],k:90},{n:'קלאב רפי',c:'club',a:'תל אביב',ag:[22,34],k:80},
+ {n:'המקום',c:'club',a:'תל אביב',k:90},{n:'FOMA',c:'club',a:'תל אביב',ag:[25,40],k:70},
+ {n:'התדר',c:'club',a:'תל אביב',ag:[22,32],k:95},
+ {n:'שלוותא',c:'club',a:'תל אביב',ag:[23,38],k:95,o:[21,5]},{n:'אטלנטה',c:'club',a:'תל אביב',ag:[20,30],k:90},
+ {n:'דופלקס',c:'club',a:'תל אביב',ag:[21,32],k:85},{n:'ארט קלאב',c:'club',a:'תל אביב',ag:[21,32],k:80},
+ {n:'הקווסט',c:'club',a:'תל אביב',ag:[21,32],k:80},
+ {n:'בר הצפון',c:'bar',a:'תל אביב',ag:[26,42],k:80},
+ {n:'פורט סעיד',c:'bar',a:'תל אביב',ag:[25,40],k:95},{n:'המנזר',c:'bar',a:'תל אביב',ag:[23,38],k:85},
+ {n:'לייבררי בר',c:'bar',a:'תל אביב',ag:[28,45],k:80},{n:'לוסי',c:'bar',a:'תל אביב',ag:[25,38],k:80},
+ {n:'אודיופיל',c:'bar',a:'תל אביב',ag:[27,42],k:75},{n:'בוסר',c:'bar',a:'תל אביב',ag:[28,45],k:75},
+ {n:'בר מימון',c:'bar',a:'תל אביב',ag:[30,50],k:75},{n:'סיד וננסי',c:'bar',a:'תל אביב',ag:[28,45],k:70},
+ {n:'ביץ׳ קראפט',c:'bar',a:'תל אביב',ag:[25,40],k:75},{n:'מרלן בר',c:'bar',a:'גבעתיים',ag:[28,45],k:65},{n:'מרתף 21',c:'bar',a:'תל אביב',ag:[24,36],k:75},
  {n:'בר הנמל',c:'bar',a:'חיפה',k:70},{n:'סלון ירושלים',c:'bar',a:'ירושלים',k:75},
  {n:'חוף גורדון',c:'beach',a:'תל אביב',k:95},{n:'חוף פרישמן',c:'beach',a:'תל אביב',k:95},
  {n:'חוף בוגרשוב',c:'beach',a:'תל אביב',k:90},{n:'חוף הילטון',c:'beach',a:'תל אביב',k:85},
@@ -293,14 +337,17 @@ const BASE=[
  {n:'חומוס המושבה',c:'rest',a:'חיפה',k:75},{n:'גריל הדרום',c:'rest',a:'באר שבע',k:70},
  {n:'חניון דיזנגוף',c:'park',a:'תל אביב',k:95},{n:'חניון הארבעה',c:'park',a:'תל אביב',k:90},
  {n:'חניון שרונה',c:'park',a:'תל אביב',k:85},{n:'חניון מרכזית חיפה',c:'park',a:'חיפה',k:75},
- {n:'חניון ממילא',c:'park',a:'ירושלים',k:90}].map((v,i)=>({...v,id:'b'+i}));
+ {n:'חניון ממילא',c:'park',a:'ירושלים',k:90},
+ {n:'מדרחוב בן יהודה',c:'street',a:'ירושלים',p:'shop',k:80},{n:'שוק מחנה יהודה',c:'street',a:'ירושלים',ag:[22,40],p:'market',k:95},{n:'רחוב יפו',c:'street',a:'ירושלים',p:'shop',k:80},{n:'עמק רפאים',c:'street',a:'ירושלים',p:'shop',k:70},{n:'שלומציון המלכה',c:'street',a:'ירושלים',p:'nightst',k:75},{n:'הסירה',c:'bar',a:'ירושלים',ag:[23,38],k:85},{n:'קסטה',c:'bar',a:'ירושלים',ag:[22,33],k:75},{n:'מייקס פלייס',c:'bar',a:'ירושלים',ag:[22,40],k:75},{n:'גטסבי',c:'bar',a:'ירושלים',ag:[27,42],k:70},{n:'טוי בר',c:'bar',a:'ירושלים',ag:[25,38],k:70},{n:'חניון גבעת רם',c:'park',a:'ירושלים',k:70},{n:'העיר התחתית',c:'street',a:'חיפה',p:'nightst',k:80},{n:'רחוב הרצל',c:'street',a:'חיפה',p:'shop',k:75},{n:'הדר',c:'street',a:'חיפה',p:'shop',k:70},{n:'רחוב מוריה',c:'street',a:'חיפה',p:'shop',k:70},{n:'חוף הכרמל',c:'beach',a:'חיפה',k:85},{n:'חוף בת גלים',c:'beach',a:'חיפה',k:75},{n:'חניון הנמל',c:'park',a:'חיפה',k:75},{n:'שדרות רגר',c:'street',a:'באר שבע',p:'shop',k:70},{n:'העיר העתיקה',c:'street',a:'באר שבע',p:'nightst',k:80},{n:'חניון גרנד קניון',c:'park',a:'באר שבע',k:75},{n:'טיילת אילת',c:'street',a:'אילת',ag:[20,45],p:'nightst',k:90},{n:'חוף אלמוג',c:'beach',a:'אילת',k:80},{n:'חוף דקל',c:'beach',a:'אילת',k:85},{n:'חניון מרכז העיר',c:'park',a:'אילת',k:70},{n:'כיכר העצמאות',c:'street',a:'נתניה',p:'shop',k:75},{n:'חוף סירונית',c:'beach',a:'נתניה',k:85},{n:'חוף פולג',c:'beach',a:'נתניה',k:75},{n:'חוף לידו',c:'beach',a:'אשדוד',k:80},{n:'רחוב רוגוזין',c:'street',a:'אשדוד',p:'shop',k:65},{n:'חניון הסיטי',c:'park',a:'אשדוד',k:70},{n:'חוף דלילה',c:'beach',a:'אשקלון',k:80},{n:'מרכז העיר',c:'street',a:'אשקלון',p:'shop',k:65},{n:'מרינה הרצליה',c:'street',a:'הרצליה',p:'nightst',k:80},{n:'אחוזה',c:'street',a:'רעננה',p:'shop',k:70},{n:'חובבי ציון',c:'street',a:'פתח תקווה',p:'shop',k:70},{n:'חניון קניון אבנת',c:'park',a:'פתח תקווה',k:70},{n:'חניון קניון הזהב',c:'park',a:'ראשון לציון',k:75},{n:'רחוב הרצל',c:'street',a:'רחובות',p:'shop',k:65},{n:'חניון עזריאלי',c:'park',a:'מודיעין',k:70},{n:'וייצמן',c:'street',a:'כפר סבא',p:'shop',k:65},{n:'סוקולוב',c:'street',a:'חולון',p:'shop',k:65},{n:'טיילת טבריה',c:'street',a:'טבריה',p:'nightst',k:80},{n:'חוף גיא',c:'beach',a:'טבריה',k:75},{n:'פאולוס השישי',c:'street',a:'נצרת',p:'shop',k:70},{n:'מדרחוב עכו',c:'street',a:'עכו',p:'shop',k:75},{n:'חוף עכו',c:'beach',a:'עכו',k:70},{n:'רחוב הגפן',c:'street',a:'כרמיאל',p:'shop',k:60},
+ {n:'הדיוק',c:'bar',a:'חיפה',ag:[27,45],k:80,o:[12,1]},{n:'דוברין 7',c:'bar',a:'חיפה',ag:[22,33],k:80,o:[12,2]},{n:'איזה בר',c:'bar',a:'חיפה',ag:[21,32],k:85,o:[16,23]},{n:'בראון',c:'bar',a:'חיפה',ag:[25,40],k:75,o:[17,3]},{n:'וונדרבר',c:'club',a:'חיפה',ag:[22,35],k:85,o:[22,4]},{n:'וספר',c:'bar',a:'חיפה',ag:[28,45],k:75,o:[19,2]},{n:'סליק בר',c:'bar',a:'חיפה',ag:[25,40],k:70,o:null},{n:'רודיאו',c:'bar',a:'חיפה',ag:[28,50],k:75,o:[18,2]},{n:'שלושת הקופים',c:'bar',a:'אילת',ag:[25,45],k:85,o:[21,1]},{n:'מייקס פלייס אילת',c:'bar',a:'אילת',ag:[25,45],k:80,o:[17,0]},{n:'פאב הדובים',c:'bar',a:'אילת',ag:[20,30],k:80,o:[21,3]},{n:'דרינק פוינט',c:'club',a:'אילת',ag:[20,30],k:75,o:[21,4]},{n:'ביטלס',c:'club',a:'אילת',ag:[20,30],k:80,o:[21,4]},{n:'שמה שמה',c:'bar',a:'אילת',ag:[21,32],k:70,o:[21,4]},{n:'פאב גיזה',c:'bar',a:'באר שבע',ag:[20,27],k:75,o:[19,0]},{n:'בנג׳י',c:'bar',a:'באר שבע',ag:[20,27],k:75,o:[20,1]},{n:'פרלה',c:'bar',a:'באר שבע',ag:[24,40],k:70,o:[17,2]},{n:'זלאמה',c:'bar',a:'באר שבע',ag:[28,42],k:75,o:[19,0]},{n:'ששון בר',c:'bar',a:'באר שבע',ag:[25,42],k:65,o:[19,0]},{n:'בר גיורא',c:'bar',a:'באר שבע',ag:[24,38],k:75,o:[20,2]},{n:'הנזל וגרטל',c:'bar',a:'נתניה',ag:[25,40],k:75,o:[20,1]},{n:'אורנוס',c:'bar',a:'נתניה',ag:[28,50],k:80,o:[18,1]},{n:'לגנסקי',c:'bar',a:'נתניה',ag:[25,40],k:80,o:[20,2]},{n:'טומי גאן',c:'bar',a:'נתניה',ag:[27,42],k:75,o:[17,1]},{n:'רומר פולג',c:'bar',a:'נתניה',ag:[24,38],k:70,o:[19,0]},
+ {n:'דיזי פרישדון',c:'bar',a:'תל אביב',k:85,o:[18,2],ag:[24,38]}].map((v,i)=>({...v,id:'b'+i}));
 const LVL=[{m:25,k:'l0',c:'--ok'},{m:50,k:'l1',c:'--mid'},{m:75,k:'l2',c:'--hot'},{m:101,k:'l3',c:'--max'}];
 const REP=[{v:12,e:'😌',k:'l0'},{v:40,e:'🙂',k:'l1'},{v:68,e:'😅',k:'l2'},{v:92,e:'🥵',k:'l3'}];
 const OPEN={club:[23,5],bar:[18,3],rest:[12,24],beach:[6,20],market:[8,19],shop:[10,22],street:null,park:null};
 const hoursOf=v=>v.o!==undefined?v.o:(OPEN[v.p]!==undefined?OPEN[v.p]:(OPEN[v.c]!==undefined?OPEN[v.c]:null));
 function isOpen(v,h){const o=hoursOf(v);if(!o)return true;const[a,b]=o,hh=(h+24)%24;return a<b?(hh>=a&&hh<b):(hh>=a||hh<b)}
 const hhmm=x=>String(x%24).padStart(2,'0')+':00';
-function openTxt(v){const o=hoursOf(v);return o?'פתוח '+hhmm(o[0])+'–'+hhmm(o[1]):'פתוח תמיד'}
+function openTxt(v){const o=hoursOf(v);return o?T('opens').replace(/[-–]\s*$/,'')+' \u2066'+hhmm(o[0])+'–'+hhmm(o[1])+'\u2069':''}
 const CO={
 'רוטשילד|תל אביב':[32.0645,34.7720],'נחלת בנימין|תל אביב':[32.0665,34.7705],
 'דיזנגוף|תל אביב':[32.0790,34.7740],'אלנבי|תל אביב':[32.0670,34.7690],
@@ -331,7 +378,82 @@ const CO={
 'חומוס המושבה|חיפה':[32.8130,34.9900],'גריל הדרום|באר שבע':[31.2520,34.7910],
 'חניון דיזנגוף|תל אביב':[32.0750,34.7740],'חניון הארבעה|תל אביב':[32.0710,34.7870],
 'חניון שרונה|תל אביב':[32.0725,34.7875],'חניון מרכזית חיפה|חיפה':[32.8200,34.9950],
-'חניון ממילא|ירושלים':[31.7770,35.2240]};
+'חניון ממילא|ירושלים':[31.7770,35.2240],
+'דיזי פרישדון|תל אביב':[32.0811,34.7737],
+'הדיוק|חיפה':[32.7897,34.9869],
+'דוברין 7|חיפה':[32.8180,34.9997],
+'איזה בר|חיפה':[32.8184,34.9998],
+'בראון|חיפה':[32.7876,34.9859],
+'וונדרבר|חיפה':[32.8100,35.0058],
+'וספר|חיפה':[32.8180,34.9997],
+'סליק בר|חיפה':[32.8045,34.9869],
+'רודיאו|חיפה':[32.8082,34.9955],
+'שלושת הקופים|אילת':[29.5487,34.9636],
+'מייקס פלייס אילת|אילת':[29.5523,34.9613],
+'פאב הדובים|אילת':[29.5511,34.9524],
+'דרינק פוינט|אילת':[29.5511,34.9525],
+'ביטלס|אילת':[29.5511,34.9524],
+'שמה שמה|אילת':[29.5512,34.9519],
+'פאב גיזה|באר שבע':[31.2545,34.7911],
+'בנג׳י|באר שבע':[31.2643,34.7974],
+'פרלה|באר שבע':[31.2397,34.7889],
+'זלאמה|באר שבע':[31.2429,34.8046],
+'ששון בר|באר שבע':[31.2399,34.7887],
+'בר גיורא|באר שבע':[31.2610,34.7925],
+'הנזל וגרטל|נתניה':[32.2787,34.8638],
+'אורנוס|נתניה':[32.3305,34.8524],
+'לגנסקי|נתניה':[32.3288,34.8579],
+'טומי גאן|נתניה':[32.2801,34.8616],
+'רומר פולג|נתניה':[32.2750,34.8613],
+'מדרחוב בן יהודה|ירושלים':[31.7810,35.2160],
+'שוק מחנה יהודה|ירושלים':[31.7855,35.2125],
+'רחוב יפו|ירושלים':[31.7850,35.2150],
+'עמק רפאים|ירושלים':[31.7620,35.2180],
+'שלומציון המלכה|ירושלים':[31.7805,35.2215],
+'הסירה|ירושלים':[31.7805,35.2215],
+'קסטה|ירושלים':[31.7840,35.2130],
+'מייקס פלייס|ירושלים':[31.7790,35.2240],
+'גטסבי|ירושלים':[31.7820,35.2190],
+'טוי בר|ירושלים':[31.7810,35.2200],
+'חניון גבעת רם|ירושלים':[31.7760,35.1980],
+'העיר התחתית|חיפה':[32.8190,34.9960],
+'רחוב הרצל|חיפה':[32.8140,34.9900],
+'הדר|חיפה':[32.8090,34.9890],
+'רחוב מוריה|חיפה':[32.7980,34.9880],
+'חוף הכרמל|חיפה':[32.8270,34.9530],
+'חוף בת גלים|חיפה':[32.8330,34.9790],
+'חניון הנמל|חיפה':[32.8200,34.9970],
+'שדרות רגר|באר שבע':[31.2530,34.7930],
+'העיר העתיקה|באר שבע':[31.2420,34.7910],
+'חניון גרנד קניון|באר שבע':[31.2500,34.7720],
+'טיילת אילת|אילת':[29.5520,34.9530],
+'חוף אלמוג|אילת':[29.5080,34.9220],
+'חוף דקל|אילת':[29.5500,34.9530],
+'חניון מרכז העיר|אילת':[29.5570,34.9510],
+'כיכר העצמאות|נתניה':[32.3310,34.8530],
+'חוף סירונית|נתניה':[32.3230,34.8480],
+'חוף פולג|נתניה':[32.2890,34.8400],
+'חוף לידו|אשדוד':[31.8080,34.6350],
+'רחוב רוגוזין|אשדוד':[31.8020,34.6480],
+'חניון הסיטי|אשדוד':[31.8030,34.6500],
+'חוף דלילה|אשקלון':[31.6700,34.5540],
+'מרכז העיר|אשקלון':[31.6690,34.5720],
+'מרינה הרצליה|הרצליה':[32.1630,34.7950],
+'אחוזה|רעננה':[32.1840,34.8710],
+'חובבי ציון|פתח תקווה':[32.0880,34.8870],
+'חניון קניון אבנת|פתח תקווה':[32.0960,34.8820],
+'חניון קניון הזהב|ראשון לציון':[31.9820,34.7560],
+'רחוב הרצל|רחובות':[31.8930,34.8110],
+'חניון עזריאלי|מודיעין':[31.9000,35.0100],
+'וייצמן|כפר סבא':[32.1750,34.9130],
+'סוקולוב|חולון':[32.0130,34.7740],
+'טיילת טבריה|טבריה':[32.7900,35.5400],
+'חוף גיא|טבריה':[32.7820,35.5400],
+'פאולוס השישי|נצרת':[32.7010,35.2980],
+'מדרחוב עכו|עכו':[32.9270,35.0700],
+'חוף עכו|עכו':[32.9230,35.0660],
+'רחוב הגפן|כרמיאל':[32.9170,35.3050]};
+
 const COAST=[[32.93,35.08],[32.83,34.96],[32.71,34.95],[32.50,34.90],[32.33,34.85],[32.17,34.80],
  [32.10,34.77],[32.07,34.762],[32.02,34.742],[31.99,34.730],[31.90,34.690],[31.80,34.635],[31.65,34.555]];
 const PARKS=[[[32.1010,34.7880],[32.1080,34.8060],[32.1055,34.8300],[32.0960,34.8250],[32.0945,34.7990]],
@@ -393,12 +515,13 @@ const ROADS=[
  {n:'אוסישקין ר״ה',w:'st',p:[[32.1402,34.8392],[32.1452,34.8452]]},
  {n:'סוקולוב ר״ה',w:'st',p:[[32.1352,34.8402],[32.1432,34.8502]]},
  {n:'דרך השרון',w:'main',p:[[32.1302,34.8322],[32.1502,34.8452]]}];
+
 const xy=v=>CO[v.n+'|'+v.a]||null;
 const CITY={'תל אביב':[32.0750,34.7750],'יפו':[32.0540,34.7520],'רמת גן':[32.0820,34.8120],
  'גבעתיים':[32.0720,34.8120],'בת ים':[32.0200,34.7450],'הרצליה':[32.1660,34.8430],
  'ראשון לציון':[31.9700,34.7900],'כפר סבא':[32.1780,34.9070],'חיפה':[32.8190,34.9890],
  'ירושלים':[31.7800,35.2200],'באר שבע':[31.2520,34.7910],'רמת השרון':[32.1460,34.8380],
- 'הוד השרון':[32.1500,34.8880],'פתח תקווה':[32.0880,34.8870],'חולון':[32.0150,34.7740]};
+ 'הוד השרון':[32.1500,34.8880],'אילת':[29.5560,34.9520],'נתניה':[32.3320,34.8560],'אשדוד':[31.8020,34.6500],'אשקלון':[31.6690,34.5710],'טבריה':[32.7900,35.5300],'נצרת':[32.7010,35.3030],'עכו':[32.9270,35.0750],'כרמיאל':[32.9170,35.3050],'רחובות':[31.8930,34.8110],'מודיעין':[31.8990,35.0100],'רעננה':[32.1840,34.8710],'חולון':[32.0150,34.7740],'פתח תקווה':[32.0880,34.8870],'חולון':[32.0150,34.7740]};
 function dist(a,b){const R=6371,t=x=>x*Math.PI/180;
  const dLa=t(b[0]-a[0]),dLo=t(b[1]-a[1]);
  const x=Math.sin(dLa/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dLo/2)**2;
@@ -407,7 +530,39 @@ const kmTxt=d=>d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0)+' km';
 let mapV=null,armed=false,mePos=null,lastRows=[];
 try{mePos=JSON.parse(localStorage.getItem('crowd-me')||'null')}catch(e){}
 if(!mePos)mePos=[32.1356,34.8456];
-const KEY='crowd-reports-v1';
+// Paid promotion. Add an entry per paying business: 'name|area':{until:'YYYY-MM-DD'}
+// Promotion moves a place to the top of its list and marks it. It never changes crowd data.
+const PROMO={'דיזי פרישדון|תל אביב':{until:'2027-01-31'}}; // הדגמה בלבד — מחק לפני שהאפליקציה יוצאת לשימוש אמיתי
+const ADMAIL='liamalkoby@gmail.com';
+const isPromo=v=>{const e=PROMO[v.n+'|'+v.a];
+ return !!e&&(!e.until||new Date(e.until)>=new Date())};
+const UKEY='crowd-myage-v1';
+const BRACK=[[0,17],[18,24],[25,34],[35,44],[45,70]];
+let myAge=null;try{myAge=JSON.parse(localStorage.getItem(UKEY)||'null')}catch(e){}
+const isMinor=()=>myAge&&myAge[1]<18;
+const ADULT=['bar','club'];
+const fitsMe=v=>{if(!myAge)return false;if(isMinor())return ADULT.indexOf(v.c)<0;
+ const a=ageOf(v);if(!a)return false;const mid=(myAge[0]+myAge[1])/2;return mid>=a[0]-3&&mid<=a[1]+3};
+const KEY='crowd-reports-v1',FKEY='crowd-favs-v1',AKEY='crowd-ages-v1';
+const AGE={club:[20,30],bar:[25,38],street:[20,45],beach:[18,50],rest:[28,50],park:null,market:[25,60],nightst:[21,38],shop:[20,55]};
+const AGEBTN=[[18,24],[25,34],[35,44],[45,60]];
+const ageOf=v=>v.ag||AGE[v.p]||AGE[v.c]||null;
+let favs=[],ageRep=[];
+try{favs=JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){}
+try{ageRep=JSON.parse(localStorage.getItem(AKEY)||'[]')}catch(e){}
+const isFav=id=>favs.indexOf(id)>=0;
+function toggleFav(id){const i=favs.indexOf(id);
+ if(i>=0)favs.splice(i,1);else favs.push(id);
+ try{localStorage.setItem(FKEY,JSON.stringify(favs))}catch(e){}
+ toast(i>=0?T('tUnfav'):T('tFav'));paintList()}
+function ageShown(v){
+ const mine=ageRep.filter(r=>r.id===v.id&&Date.now()-r.t<30*864e5);
+ if(mine.length){const a=Math.round(mine.reduce((x,r)=>x+r.a,0)/mine.length),
+  b=Math.round(mine.reduce((x,r)=>x+r.b,0)/mine.length);return{r:[a,b],src:'rep'}}
+ const base=ageOf(v);return base?{r:base,src:'est'}:null}
+function reportAge(id,a,b){ageRep.push({id,a,b,t:Date.now()});
+ try{localStorage.setItem(AKEY,JSON.stringify(ageRep))}catch(e){}
+ closeAll();toast(T('tRep'));paintList()}
 
 let st={cat:'all',area:'all',sort:false};
 let reports=[],added=[],pending=[],db=null,user=null,sample=null,isOwner=false,uid=null,busy=false;
@@ -415,7 +570,7 @@ try{reports=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 
 const el=i=>document.getElementById(i);
 const L={
- he:{manual:'סימון ידני',t:'כמה עמוס?',demo:'נתוני דמו',all:'הכל',bar:'ברים',club:'מועדונים',street:'רחובות ובילוי',beach:'חופים',rest:'מסעדות',park:'חניונים',
+ he:{promo:'מקודם',adv:'פרסמו אצלנו',advT:'קידום עסק',advB:'שליחת פנייה',advTxt:'עסק מקודם מופיע בראש הרשימה ובמפה עם סימון בולט, בעיר ובקטגוריה שלו. הקידום משפיע על המיקום ברשימה בלבד — נתוני העומס, השעות ודיווחי המשתמשים נשארים זהים לכל מקום אחר ואינם ניתנים לרכישה.',advNote:'כל מקום מקודם מסומן בתווית "מקודם" לכל המשתמשים.',ageAsk:'בן כמה אתה?',ageWhy:'כדי להתאים לך המלצות. נשמר במכשיר שלך בלבד ולא נשלח לאף אחד.',skip:'דלג',fits:'מתאים לי',a18:'18+',minor:'מקומות שמגישים אלכוהול מסומנים 18+ ואינם כלולים בהמלצות.',chAge:'שינוי גיל',under:'מתחת ל-18',fav:'מועדפים',age:'טווח גילאים',ageQ:'מה טווח הגילאים שם עכשיו?',tFav:'נוסף למועדפים',tUnfav:'הוסר מהמועדפים',noFav:'עוד לא סימנת מועדפים — לחץ על הכוכב בכרטיס',yrs:'שנים',ageEst:'הערכה',ageRep:'לפי דיווחים',manual:'סימון ידני',t:'כמה עמוס?',demo:'נתוני דמו',all:'הכל',bar:'ברים',club:'מועדונים',street:'רחובות ובילוי',beach:'חופים',rest:'מסעדות',park:'חניונים',
   areas:'כל האזורים',sName:'לפי שם א-ת',sFree:'מהכי פנוי ↑',sNear:'הכי קרוב 📍',
   l0:'ריק',l1:'נעים',l2:'עמוס',l3:'מפוצץ',shut:'סגור',opens:'נפתח ב-',rep:'דיווח',est:'הערכה',now:'עכשיו',
   min:'לפני {n} דק׳',hr:'לפני {n} ש׳',add:'+ הוסף מקום',
@@ -431,7 +586,7 @@ const L={
   eShort:'צריך שם מקום ואזור.',eDb:'אין חיבור לאחסון המשותף — נסה לרענן.',eDup:'המקום כבר קיים ברשימה.',
   prog:'מחפש ברשת אם המקום קיים…',srcAi:'שעות העומס הוערכו ע"י AI — לא נתוני גוגל רשמיים.',srcCat:'דפוס שעות אופייני לקטגוריה.',
   days:['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],dir:'rtl'},
- en:{manual:'Set manually',t:'How Busy?',demo:'Demo data',all:'All',bar:'Bars',club:'Clubs',street:'Streets & nightlife',beach:'Beaches',rest:'Restaurants',park:'Parking',
+ en:{promo:'Sponsored',adv:'Advertise here',advT:'Promote a business',advB:'Send enquiry',advTxt:'A promoted business appears at the top of the list and is marked on the map, within its city and category. Promotion affects list placement only — crowd levels, hours and user reports stay the same as for any other place and cannot be bought.',advNote:'Every promoted place is labelled "Sponsored" for all users.',ageAsk:'How old are you?',ageWhy:'Used to match recommendations. Kept on your device and sent to no one.',skip:'Skip',fits:'Fits me',a18:'18+',minor:'Places serving alcohol are marked 18+ and are left out of recommendations.',chAge:'Change age',under:'Under 18',fav:'Favourites',age:'Age range',ageQ:'What age range is there now?',tFav:'Added to favourites',tUnfav:'Removed from favourites',noFav:'No favourites yet — tap the star on a card',yrs:'yrs',ageEst:'estimate',ageRep:'from reports',manual:'Set manually',t:'How Busy?',demo:'Demo data',all:'All',bar:'Bars',club:'Clubs',street:'Streets & nightlife',beach:'Beaches',rest:'Restaurants',park:'Parking',
   areas:'All areas',sName:'By name A-Z',sFree:'Least busy ↑',sNear:'Nearest 📍',
   l0:'Empty',l1:'Pleasant',l2:'Busy',l3:'Packed',shut:'Closed',opens:'Opens at ',rep:'Report',est:'Estimate',now:'now',
   min:'{n} min ago',hr:'{n} h ago',add:'+ Add place',
@@ -447,7 +602,7 @@ const L={
   eShort:'A place name and an area are required.',eDb:'No connection to shared storage — try refreshing.',eDup:'That place is already on the list.',
   prog:'Searching the web for this place…',srcAi:'Busy hours estimated by AI — not official Google data.',srcCat:'Typical pattern for this category.',
   days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dir:'ltr'},
- ar:{manual:'تحديد يدوي',t:'كم مزدحم؟',demo:'بيانات تجريبية',all:'الكل',bar:'بارات',club:'نوادٍ',street:'شوارع وترفيه',beach:'شواطئ',rest:'مطاعم',park:'مواقف',
+ ar:{promo:'مُموّل',adv:'أعلن معنا',advT:'ترويج عمل تجاري',advB:'إرسال استفسار',advTxt:'يظهر العمل المُموّل أعلى القائمة وبعلامة على الخريطة ضمن مدينته وفئته. الترويج يؤثر على الترتيب فقط — بيانات الازدحام والساعات وتقارير المستخدمين تبقى كما هي ولا تُشترى.',advNote:'كل مكان مُموّل يحمل علامة «مُموّل» لجميع المستخدمين.',ageAsk:'كم عمرك؟',ageWhy:'لتخصيص التوصيات. يُحفظ على جهازك فقط ولا يُرسل لأحد.',skip:'تخطٍ',fits:'يناسبني',a18:'+18',minor:'الأماكن التي تقدم الكحول مُعلّمة +18 وغير مشمولة بالتوصيات.',chAge:'تغيير العمر',under:'أقل من 18',fav:'المفضلة',age:'الفئة العمرية',ageQ:'ما الفئة العمرية الآن؟',tFav:'أُضيف إلى المفضلة',tUnfav:'أُزيل من المفضلة',noFav:'لا مفضلات بعد — اضغط النجمة على البطاقة',yrs:'سنة',ageEst:'تقدير',ageRep:'حسب التقارير',manual:'تحديد يدوي',t:'كم مزدحم؟',demo:'بيانات تجريبية',all:'الكل',bar:'بارات',club:'نوادٍ',street:'شوارع وترفيه',beach:'شواطئ',rest:'مطاعم',park:'مواقف',
   areas:'كل المناطق',sName:'حسب الاسم',sFree:'الأقل ازدحامًا ↑',sNear:'الأقرب 📍',
   l0:'فارغ',l1:'مريح',l2:'مزدحم',l3:'مكتظ',shut:'مغلق',opens:'يفتح في ',rep:'تقرير',est:'تقدير',now:'الآن',
   min:'قبل {n} د',hr:'قبل {n} س',add:'+ أضف مكانًا',
@@ -463,7 +618,7 @@ const L={
   eShort:'يلزم اسم المكان والمنطقة.',eDb:'لا اتصال بالتخزين المشترك — حدّث الصفحة.',eDup:'المكان موجود بالفعل.',
   prog:'جارٍ البحث في الشبكة…',srcAi:'ساعات الازدحام مقدّرة بالذكاء الاصطناعي — ليست بيانات غوغل رسمية.',srcCat:'النمط المعتاد لهذه الفئة.',
   days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],dir:'rtl'},
- ru:{manual:'Отметить вручную',t:'Насколько людно?',demo:'Демо-данные',all:'Все',bar:'Бары',club:'Клубы',street:'Улицы и досуг',beach:'Пляжи',rest:'Рестораны',park:'Парковки',
+ ru:{promo:'Реклама',adv:'Реклама здесь',advT:'Продвижение заведения',advB:'Отправить запрос',advTxt:'Продвигаемое заведение показывается вверху списка и отмечается на карте в своём городе и категории. Продвижение влияет только на позицию — загруженность, часы работы и отчёты пользователей остаются прежними и не продаются.',advNote:'Каждое продвигаемое место помечено словом «Реклама» для всех.',ageAsk:'Сколько вам лет?',ageWhy:'Чтобы подобрать рекомендации. Хранится только на вашем устройстве.',skip:'Пропустить',fits:'Мне подходит',a18:'18+',minor:'Места с алкоголем помечены 18+ и не входят в рекомендации.',chAge:'Изменить возраст',under:'До 18',fav:'Избранное',age:'Возраст',ageQ:'Какой там сейчас возраст?',tFav:'Добавлено в избранное',tUnfav:'Убрано из избранного',noFav:'Пока нет избранного — нажмите звёздочку на карточке',yrs:'лет',ageEst:'оценка',ageRep:'по отчётам',manual:'Отметить вручную',t:'Насколько людно?',demo:'Демо-данные',all:'Все',bar:'Бары',club:'Клубы',street:'Улицы и досуг',beach:'Пляжи',rest:'Рестораны',park:'Парковки',
   areas:'Все районы',sName:'По названию',sFree:'Свободнее ↑',sNear:'Ближайшие 📍',
   l0:'Пусто',l1:'Спокойно',l2:'Людно',l3:'Битком',shut:'Закрыто',opens:'Откроется в ',rep:'Отчёт',est:'Оценка',now:'сейчас',
   min:'{n} мин назад',hr:'{n} ч назад',add:'+ Добавить место',
@@ -479,7 +634,7 @@ const L={
   eShort:'Нужны название и район.',eDb:'Нет связи с общим хранилищем — обновите страницу.',eDup:'Это место уже в списке.',
   prog:'Ищу место в сети…',srcAi:'Часы загруженности оценены ИИ — это не данные Google.',srcCat:'Типичный профиль категории.',
   days:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],dir:'ltr'},
- fr:{manual:'Placer à la main',t:'C\u2019est bondé ?',demo:'Données démo',all:'Tout',bar:'Bars',club:'Clubs',street:'Rues et sorties',beach:'Plages',rest:'Restaurants',park:'Parkings',
+ fr:{promo:'Sponsorisé',adv:'Annoncez ici',advT:'Promouvoir un établissement',advB:'Envoyer une demande',advTxt:'Un établissement sponsorisé apparaît en haut de la liste et est signalé sur la carte, dans sa ville et sa catégorie. La promotion ne change que le classement — fréquentation, horaires et signalements restent identiques et ne s\u2019achètent pas.',advNote:'Chaque lieu sponsorisé porte la mention « Sponsorisé » pour tous.',ageAsk:'Quel âge avez-vous ?',ageWhy:'Pour adapter les recommandations. Conservé sur votre appareil uniquement.',skip:'Passer',fits:'Me convient',a18:'18+',minor:'Les lieux servant de l\u2019alcool sont marqués 18+ et exclus des recommandations.',chAge:'Changer l\u2019âge',under:'Moins de 18',fav:'Favoris',age:'Tranche d\u2019âge',ageQ:'Quelle tranche d\u2019âge maintenant ?',tFav:'Ajouté aux favoris',tUnfav:'Retiré des favoris',noFav:'Aucun favori — touchez l\u2019étoile sur une fiche',yrs:'ans',ageEst:'estimation',ageRep:'selon les signalements',manual:'Placer à la main',t:'C\u2019est bondé ?',demo:'Données démo',all:'Tout',bar:'Bars',club:'Clubs',street:'Rues et sorties',beach:'Plages',rest:'Restaurants',park:'Parkings',
   areas:'Toutes les zones',sName:'Par nom',sFree:'Moins bondé ↑',sNear:'Au plus près 📍',
   l0:'Vide',l1:'Agréable',l2:'Fréquenté',l3:'Bondé',shut:'Fermé',opens:'Ouvre à ',rep:'Signalement',est:'Estimation',now:'maintenant',
   min:'il y a {n} min',hr:'il y a {n} h',add:'+ Ajouter un lieu',
@@ -518,6 +673,11 @@ function applyI18n(){
  set('demobadge',T('demo'));set('fab',T('add'));set('note',T('note'));set('maphint',T('hint'));
  set('addtit',T('addT'));set('addsub',T('addS'));set('f-send',T('send'));
  set('modtit',T('modT'));set('modsub',T('modS'));
+ const fb=el('favbtn');if(fb)fb.textContent=st.fav?'★ '+T('fav'):'☆';
+ set('advopen',T('adv'));set('advtit',T('advT'));set('advtxt',T('advTxt'));
+ set('advnote',T('advNote'));set('advclose',T('close'));set('advmail',ADMAIL);
+ const abn=el('advbtn');if(abn){abn.textContent=T('advB');
+  abn.href='mailto:'+ADMAIL+'?subject='+encodeURIComponent(T('advT'));}
  set('zhere',T('myLoc'));set('zfit',T('allP'));set('zme',T('manual'));
  const lg=el('logo');if(lg)lg.textContent=T('t');
  const fn=el('f-name'),fa=el('f-area');if(fn)fn.placeholder=T('phN');if(fa)fa.placeholder=T('phA');
@@ -555,19 +715,20 @@ function paintAreas(){const as=[...new Set(all().map(v=>v.a))].sort((a,b)=>a.loc
  el('area').innerHTML=`<option value="all">${esc(T('areas'))}</option>`+as.map(a=>`<option value="${esc(a)}"${a===st.area?' selected':''}>${esc(a)}</option>`).join('')}
 
 function paintList(){
- let rows=all().filter(v=>(st.cat==='all'||v.c===st.cat)&&(st.area==='all'||v.a===st.area)).map(v=>({v,...level(v)}));
+ let rows=all().filter(v=>(st.cat==='all'||v.c===st.cat)&&(st.area==='all'||v.a===st.area)&&(!st.fav||isFav(v.id))).map(v=>({v,...level(v)}));
  const near=(v)=>{const c=xy(v);return mePos&&c?dist(mePos,c):1e9};
- rows.sort((a,b)=>st.sort==='near'?near(a.v)-near(b.v):st.sort?a.p-b.p:a.v.n.localeCompare(b.v.n,'he'));
+ rows.sort((a,b)=>(isPromo(b.v)?1:0)-(isPromo(a.v)?1:0)||(st.sort==='near'?near(a.v)-near(b.v):st.sort?a.p-b.p:a.v.n.localeCompare(b.v.n,'he')));
  el('list').innerHTML=rows.length?rows.map(({v,p,src,closed})=>{const l=lvl(p),o=hoursOf(v);return `
  <button class="card" data-id="${esc(v.id)}" data-closed="${closed?1:0}">
-  <div class="chead"><div class="cname">${esc(v.n)}</div>${v.id[0]==='p'?'<span class="new">חדש</span>':''}${closed?`<span class="shut">${esc(T('shut'))}</span>`:''}<div class="carea">${esc(v.a)}</div></div>
+  <div class="chead"><span class="star${isFav(v.id)?' on':''}" data-fav="${esc(v.id)}">${isFav(v.id)?'★':'☆'}</span><div class="cname">${esc(v.n)}</div>${isPromo(v)?`<span class="promo">${esc(T('promo'))}</span>`:''}${myAge&&fitsMe(v)?`<span class="fits">${esc(T('fits'))}</span>`:''}${isMinor()&&ADULT.indexOf(v.c)>=0?`<span class="adult">${esc(T('a18'))}</span>`:''}${v.id[0]==='p'?'<span class="new">חדש</span>':''}${closed?`<span class="shut">${esc(T('shut'))}</span>`:''}<div class="carea">${esc(v.a)}</div></div>
   <div class="bar"><div class="fill" style="width:${closed?100:p}%;background:${closed?'var(--card2)':`var(${l.c})`}"></div></div>
   <div class="cfoot">${closed?`<div class="status" style="color:var(--dim)">${esc(T('shut'))}</div><div class="meta">${esc(T('opens'))}${hhmm(o[0])}</div>`
    :`<div class="pct" style="color:var(${l.c})">${p}%</div>
    <div class="status" style="color:var(${l.c})">${l.n}</div>
    <div class="meta">${(()=>{const c=xy(v);return mePos&&c?kmTxt(dist(mePos,c))+' · ':''})()}${src?esc(T('rep'))+' '+ago(src):esc(T('est'))}</div>`}</div>
- </button>`}).join(''):`<div class="empty">${esc(T('empty'))}</div>`;
+ </button>`}).join(''):`<div class="empty">${esc(st.fav&&!favs.length?T('noFav'):T('empty'))}</div>`;
  el('list').querySelectorAll('.card').forEach(b=>b.onclick=()=>openSheet(b.dataset.id));
+ el('list').querySelectorAll('.star').forEach(x=>x.onclick=e=>{e.stopPropagation();toggleFav(x.dataset.fav)});
  lastRows=rows;
  paintMap(rows);
 }
@@ -583,14 +744,14 @@ function initMap(){
  try{const r=maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',false);
   if(r&&r.catch)r.catch(()=>{try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',false)}catch(e){}})}catch(e){}
  mlMap=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',
-  center:[34.80,32.08],zoom:11,attributionControl:{compact:true}});
+  center:mePos?[mePos[1],mePos[0]]:[34.80,32.08],zoom:mePos?12:11,attributionControl:{compact:true}});
  mlMap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
  const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserLocation:true});
  mlMap.addControl(geo,'top-left');
  geo.on('geolocate',e=>{mePos=[e.coords.latitude,e.coords.longitude];
   try{localStorage.setItem('crowd-me',JSON.stringify(mePos))}catch(_){}
   el('maphint').textContent='המיקום שלך אותר — אפשר למיין "הכי קרוב"';paintList()});
- mlMap.on('load',()=>{mlReady=true;setMapLang();paintList();fitAll()});
+ mlMap.on('load',()=>{mlReady=true;setMapLang();paintList();if(!mePos)fitAll()});
  let failed=false;
  mlMap.on('error',e=>{if(failed)return;failed=true;
   el('maphint').innerHTML='<b>המפה לא נטענת כאן.</b> התצוגה הזו חוסמת גישה לרשת. פתח את הקובץ בדפדפן (Safari או Chrome), או העלה אותו לאחסון — ואז המפה והאיתור יעבדו.'});
@@ -677,6 +838,12 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
   readout()};
  drawChart();
  el('dsrc').textContent=Array.isArray(v.h)?T('srcAi'):T('srcCat');
+ const ag=ageShown(v);
+ el('agebox').innerHTML=(ag?`<div class="agehead"><span>${esc(T('age'))}</span>`+
+  `<span class="ageval">${ag.r[0]}–${ag.r[1]}</span><span>${esc(T('yrs'))} · ${esc(ag.src==='rep'?T('ageRep'):T('ageEst'))}</span></div>`:'')+
+  `<div class="agehead" style="margin-top:${ag?'10px':'0'}">${esc(T('ageQ'))}</div>`+
+  `<div class="agebtns">${AGEBTN.map(([a,b])=>`<button class="ab" data-a="${a}" data-b="${b}">${a}-${b===60?'+':b}</button>`).join('')}</div>`;
+ el('agebox').querySelectorAll('.ab').forEach(b=>b.onclick=()=>reportAge(id,+b.dataset.a,+b.dataset.b));
  el('rbtns').innerHTML=REP.map(r=>`<button class="rb" data-v="${r.v}">${esc(T(r.k))} ${r.e}</button>`).join('');
  el('rbtns').querySelectorAll('.rb').forEach(b=>b.onclick=()=>report(id,+b.dataset.v));
  open_('sheet');
@@ -688,6 +855,8 @@ function report(id,v){reports.push({id,v,t:Date.now()});
 
 el('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;st.cat=b.dataset.c;paintTabs();paintList()};
 el('area').onchange=e=>{st.area=e.target.value;paintList()};
+el('favbtn').onclick=()=>{st.fav=!st.fav;el('favbtn').setAttribute('aria-pressed',st.fav);
+ el('favbtn').textContent=st.fav?'★ '+T('fav'):'☆';paintList()};
 const SORTS=[false,true,'near'],SORTN=()=>({false:T('sName'),true:T('sFree'),'near':T('sNear')});
 el('sort').onclick=()=>{let i=SORTS.indexOf(st.sort);st.sort=SORTS[(i+1)%(mePos?3:2)];
  el('sort').setAttribute('aria-pressed',st.sort!==false);el('sort').textContent=SORTN()[st.sort];paintList()};
@@ -786,6 +955,16 @@ async function boot(){
 
 function start(s){if(s&&s.cat)st={...st,...s};
  applyI18n();
+ const askAge=()=>{el('agetit').textContent=T('ageAsk');el('agewhy').textContent=T('ageWhy');
+  el('ageskip').textContent=T('skip');
+  el('agepick').innerHTML=BRACK.map(([a,b],i)=>`<button class="pick" data-i="${i}">${i===0?esc(T('under')):(b===70?a+'+':a+'-'+b)}</button>`).join('');
+  el('agepick').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
+   myAge=BRACK[+b.dataset.i];try{localStorage.setItem(UKEY,JSON.stringify(myAge))}catch(e){}
+   closeAll();paintList();if(isMinor())toast(T('minor'))});
+  el('agesheet').dataset.open='1'};
+ if(!myAge)setTimeout(askAge,400);
+ const ab=el('agebadge');if(ab)ab.onclick=askAge;
+ const ao=el('advopen');if(ao)ao.onclick=()=>el('advsheet').dataset.open='1';
  const ls=el('langsel');if(ls)ls.onchange=e=>setLang(e.target.value);
  const gc=el('gocheck');if(gc)gc.textContent=T('check');
  paintTabs();paintAreas();paintList();tick();
