@@ -289,7 +289,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="dsub">הדבק את כתובת ה-Web app מ-Google Apps Script (או URL+מפתח של Supabase). נשמר במכשיר שלך, ואפשר להוריד מכאן קובץ מוכן להעלאה.</div>
     <div style="height:16px"></div>
     <input class="fld" id="cfg-url" placeholder="קישור מלא-מראש של הטופס" autocomplete="off" spellcheck="false">
-    <input class="fld" id="cfg-key" placeholder="קישור CSV של הגיליון" autocomplete="off" spellcheck="false">
+    <input class="fld" id="cfg-key" placeholder="קישור הגיליון (משותף לצפייה)" autocomplete="off" spellcheck="false">
     <div class="err" id="cfg-msg"></div>
     <button class="primary" id="cfg-save">שמירה ובדיקה</button>
     <button class="close" id="cfg-dl">הורדת config.js</button>
@@ -573,6 +573,14 @@ function formCfg(){
   return {post:u.origin+u.pathname.replace(/\/viewform.*$/,'/formResponse'),map};
  }catch(e){return null}
 }
+function csvUrl(u){
+ u=String(u||'').trim();
+ const m=u.match(/docs\.google\.com\/spreadsheets\/d\/(?:e\/)?([a-zA-Z0-9-_]{20,})/);
+ if(!m)return u;
+ if(/\/pub\b/.test(u)||/output=csv/.test(u))return u;
+ const g=u.match(/[#&?]gid=(\d+)/);
+ return 'https://docs.google.com/spreadsheets/d/'+m[1]+'/gviz/tq?tqx=out:csv'+(g?'&gid='+g[1]:'');
+}
 function csvRows(txt){
  const out=[];let row=[],f='',q=false;
  for(let i=0;i<txt.length;i++){const c=txt[i];
@@ -591,7 +599,7 @@ async function apiLoad(){
  try{
   const since=new Date(Date.now()-30*864e5).toISOString();
   if(formMode()){
-   const r0=await fetch(API.key,{cache:'no-store'});
+   const r0=await fetch(csvUrl(API.key),{cache:'no-store'});
    if(!r0.ok)throw 0;
    const rows=csvRows(await r0.text());
    if(!rows.length)throw 0;
@@ -1084,14 +1092,18 @@ function start(s){if(s&&s.cat)st={...st,...s};
   try{localStorage.setItem('crowd-cfg',JSON.stringify({url:u,key:k}))}catch(e){}
   API.url=u;API.key=k;
   el('cfg-msg').style.color='var(--dim)';el('cfg-msg').textContent='בודק…';
-  if(frm){const c=formCfg();
+  if(frm){
+   if(!k){el('cfg-msg').style.color='var(--max)';el('cfg-msg').textContent='צריך גם את קישור הגיליון';return}
+   const c=formCfg();
    if(!c||!c.map.place||!c.map.kind){el('cfg-msg').style.color='var(--max)';
     el('cfg-msg').textContent='הקישור של הטופס לא מכיל את הסימונים PLACE ו-KIND';return}}
-  try{const r=gas
+  try{const r=frm
+    ? await fetch(csvUrl(k),{cache:'no-store'})
+    : gas
     ? await fetch(u+(u.indexOf('?')<0?'?':'&')+'action=list&since='+encodeURIComponent(new Date(Date.now()-864e5).toISOString()))
     : await fetch(u+'/rest/v1/reports?select=place&limit=1',{headers:{apikey:k,Authorization:'Bearer '+k}});
    el('cfg-msg').style.color=r.ok?'var(--ok)':'var(--max)';
-   el('cfg-msg').textContent=r.ok?'מחובר — הדיווחים משותפים':'השרת החזיר שגיאה '+r.status;
+   el('cfg-msg').textContent=r.ok?'מחובר — הדיווחים משותפים':(frm?'הגיליון לא פתוח לצפייה (שגיאה '+r.status+')':'השרת החזיר שגיאה '+r.status);
    if(r.ok)apiLoad();
   }catch(e){el('cfg-msg').style.color='var(--max)';el('cfg-msg').textContent='אין חיבור לשרת — בדוק את ה-URL'}};
  const dl=el('cfg-dl');
