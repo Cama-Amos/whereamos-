@@ -578,9 +578,10 @@ const redrawMap=()=>paintMap(lastRows);
 
 function initMap(){
  if(typeof maplibregl==='undefined'){el('maphint').textContent='ספריית המפה לא נטענה — בדוק חיבור לאינטרנט';return}
- // Arabic and Hebrew labels need this plugin, or the map draws them reversed and unjoined
- try{if(maplibregl.getRTLTextPluginStatus&&maplibregl.getRTLTextPluginStatus()==='unavailable')
-  maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',null,true)}catch(e){}
+ // Arabic and Hebrew labels need this plugin, or the map draws them reversed and unjoined.
+ // MapLibre 4 takes (url, lazy) and returns a promise; load it eagerly, before the first labels draw.
+ try{const r=maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',false);
+  if(r&&r.catch)r.catch(()=>{try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',false)}catch(e){}})}catch(e){}
  mlMap=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',
   center:[34.80,32.08],zoom:11,attributionControl:{compact:true}});
  mlMap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
