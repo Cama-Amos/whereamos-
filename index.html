@@ -29,11 +29,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .logo{font-weight:900;font-size:21px;letter-spacing:-.5px}
 .logo span{color:var(--acc)}
 .demo{font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+#langsel{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:4px 6px;font-size:12px;font-family:inherit}
 .clock{margin-inline-start:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 </style>
 <header class="top"><div class="wrap">
-  <div class="logo">כמה <span>עמוס?</span></div>
-  <div class="demo">נתוני דמו</div>
+  <div class="logo" id="logo">כמה עמוס?</div>
+  <div class="demo" id="demobadge">נתוני דמו</div>
+  <select id="langsel" aria-label="Language"><option value="he">עב</option><option value="en">EN</option><option value="ar">ع</option><option value="ru">RU</option><option value="fr">FR</option></select>
   <div class="clock" id="clock">--:--</div>
 </div></header>
 
@@ -45,7 +47,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .modbar b{color:var(--acc)}
 .modbar .go{margin-inline-start:auto;font-size:13px;color:var(--acc);font-weight:700}
 </style>
-<div class="wrap"><button class="modbar" id="modbar"><span id="modtxt"></span><span class="go">בדיקה ←</span></button></div>
+<div class="wrap"><button class="modbar" id="modbar"><span id="modtxt"></span><span class="go" id="gocheck"></span></button></div>
 
 <style>
 .filters{padding-top:14px}
@@ -127,7 +129,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:max(16px,calc(50% - 266px));z-index:30;background:var(--acc);color:#04121a;font-weight:900;font-size:15px;padding:15px 22px;border-radius:99px;box-shadow:0 8px 24px #0006}
 .fab:active{transform:scale(.96)}
 </style>
-<div class="wrap"><p class="note">הסולם כאן <b>מוחלט</b>: 100% זה ממש אין איפה לדרוך, ולא "השיא של המקום". מקום שקט בשיא שלו יישאר ירוק. הנתונים הם <b>הערכה</b>, לא מדידה: דפוס שעות אופייני לכל סוג מקום, ולמקומות שנוספו — הערכת AI לפי מידע מהרשת. דיווחי עומס נשמרים בדפדפן שלך בלבד. מקום שתציע עובר בדיקת AI שמחפשת ברשת אם הוא קיים באמת; אם כן הוא מאושר אוטומטית, ואם לא — עובר לבדיקה ידנית.</p></div>
+<div class="wrap"><p class="note" id="note">הסולם כאן <b>מוחלט</b>: 100% זה ממש אין איפה לדרוך, ולא "השיא של המקום". מקום שקט בשיא שלו יישאר ירוק. הנתונים הם <b>הערכה</b>, לא מדידה: דפוס שעות אופייני לכל סוג מקום, ולמקומות שנוספו — הערכת AI לפי מידע מהרשת. דיווחי עומס נשמרים בדפדפן שלך בלבד. מקום שתציע עובר בדיקת AI שמחפשת ברשת אם הוא קיים באמת; אם כן הוא מאושר אוטומטית, ואם לא — עובר לבדיקה ידנית.</p></div>
 </div>
 
 <button class="fab" id="fab">+ הוסף מקום</button>
@@ -195,9 +197,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="days" id="days"></div>
     <div class="chart" id="chart"></div>
     <div class="read" id="read"></div>
-    <div class="legend"><span><i style="background:var(--ok)"></i>ריק</span><span><i style="background:var(--mid)"></i>נעים</span><span><i style="background:var(--hot)"></i>עמוס</span><span><i style="background:var(--max)"></i>מפוצץ</span></div>
+    <div class="legend" id="legend"><span><i style="background:var(--ok)"></i>ריק</span><span><i style="background:var(--mid)"></i>נעים</span><span><i style="background:var(--hot)"></i>עמוס</span><span><i style="background:var(--max)"></i>מפוצץ</span></div>
     <div class="src" id="dsrc"></div>
-    <div class="rtit">מה המצב עכשיו? דווח ועזור לאחרים</div>
+    <div class="rtit" id="reptit"></div>
     <div class="rbtns" id="rbtns"></div>
     <button class="close" data-x="1">סגירה</button>
   </div>
@@ -208,7 +210,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <div class="panel">
     <div class="grab"></div>
     <div class="dname" id="addtit">הוספת מקום</div>
-    <div class="dsub">AI יחפש ברשת אם המקום קיים. אם כן — הוא יאושר מיד לכולם.</div>
+    <div class="dsub" id="addsub"></div>
     <div style="height:16px"></div>
     <input class="fld" id="f-name" maxlength="40" placeholder="שם המקום" autocomplete="off">
     <input class="fld" id="f-area" maxlength="24" placeholder="עיר / אזור" autocomplete="off">
@@ -225,7 +227,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <div class="panel">
     <div class="grab"></div>
     <div class="dname" id="modtit">ממתינים לבדיקה ידנית</div>
-    <div class="dsub">מקומות שה-AI לא הצליח לאמת. רק אתה רואה את המסך הזה.</div>
+    <div class="dsub" id="modsub"></div>
     <div style="height:16px"></div>
     <div id="queue"></div>
     <button class="close" data-x="1">סגירה</button>
@@ -235,8 +237,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 <div class="toast" id="toast"><div id="toasttxt"></div></div>
 
 <script>
-const CATS=[{id:'all',n:'הכל'},{id:'bar',n:'ברים'},{id:'club',n:'מועדונים'},{id:'street',n:'רחובות ובילוי'},{id:'beach',n:'חופים'},{id:'rest',n:'מסעדות'},{id:'park',n:'חניונים'}];
-const CN=i=>(CATS.find(c=>c.id===i)||{n:'אחר'}).n;
+const CATS=[{id:'all'},{id:'bar'},{id:'club'},{id:'street'},{id:'beach'},{id:'rest'},{id:'park'}];
+const CATN=i=>T(i==='all'?'all':i);
+const CN=i=>CATN(i);
 const PAT={
  bar:[5,3,2,1,1,1,2,4,6,8,10,12,14,16,18,20,26,38,52,68,84,95,99,80],
  club:[95,92,80,55,30,12,4,2,1,1,1,1,2,2,3,4,6,8,12,20,35,55,75,90],
@@ -291,8 +294,8 @@ const BASE=[
  {n:'חניון דיזנגוף',c:'park',a:'תל אביב',k:95},{n:'חניון הארבעה',c:'park',a:'תל אביב',k:90},
  {n:'חניון שרונה',c:'park',a:'תל אביב',k:85},{n:'חניון מרכזית חיפה',c:'park',a:'חיפה',k:75},
  {n:'חניון ממילא',c:'park',a:'ירושלים',k:90}].map((v,i)=>({...v,id:'b'+i}));
-const LVL=[{m:25,n:'ריק',c:'--ok'},{m:50,n:'נעים',c:'--mid'},{m:75,n:'עמוס',c:'--hot'},{m:101,n:'מפוצץ',c:'--max'}];
-const REP=[{v:12,n:'ריק 😌'},{v:40,n:'נעים 🙂'},{v:68,n:'עמוס 😅'},{v:92,n:'מפוצץ 🥵'}];
+const LVL=[{m:25,k:'l0',c:'--ok'},{m:50,k:'l1',c:'--mid'},{m:75,k:'l2',c:'--hot'},{m:101,k:'l3',c:'--max'}];
+const REP=[{v:12,e:'😌',k:'l0'},{v:40,e:'🙂',k:'l1'},{v:68,e:'😅',k:'l2'},{v:92,e:'🥵',k:'l3'}];
 const OPEN={club:[23,5],bar:[18,3],rest:[12,24],beach:[6,20],market:[8,19],shop:[10,22],street:null,park:null};
 const hoursOf=v=>v.o!==undefined?v.o:(OPEN[v.p]!==undefined?OPEN[v.p]:(OPEN[v.c]!==undefined?OPEN[v.c]:null));
 function isOpen(v,h){const o=hoursOf(v);if(!o)return true;const[a,b]=o,hh=(h+24)%24;return a<b?(hh>=a&&hh<b):(hh>=a||hh<b)}
@@ -400,7 +403,7 @@ function dist(a,b){const R=6371,t=x=>x*Math.PI/180;
  const dLa=t(b[0]-a[0]),dLo=t(b[1]-a[1]);
  const x=Math.sin(dLa/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dLo/2)**2;
  return 2*R*Math.asin(Math.sqrt(x))}
-const kmTxt=d=>d<1?Math.round(d*1000)+' מ׳':d.toFixed(d<10?1:0)+' ק״מ';
+const kmTxt=d=>d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0)+' km';
 let mapV=null,armed=false,mePos=null,lastRows=[];
 try{mePos=JSON.parse(localStorage.getItem('crowd-me')||'null')}catch(e){}
 if(!mePos)mePos=[32.1356,34.8456];
@@ -411,10 +414,118 @@ let reports=[],added=[],pending=[],db=null,user=null,sample=null,isOwner=false,u
 try{reports=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 
 const el=i=>document.getElementById(i);
+const L={
+ he:{manual:'סימון ידני',t:'כמה עמוס?',demo:'נתוני דמו',all:'הכל',bar:'ברים',club:'מועדונים',street:'רחובות ובילוי',beach:'חופים',rest:'מסעדות',park:'חניונים',
+  areas:'כל האזורים',sName:'לפי שם א-ת',sFree:'מהכי פנוי ↑',sNear:'הכי קרוב 📍',
+  l0:'ריק',l1:'נעים',l2:'עמוס',l3:'מפוצץ',shut:'סגור',opens:'נפתח ב-',rep:'דיווח',est:'הערכה',now:'עכשיו',
+  min:'לפני {n} דק׳',hr:'לפני {n} ש׳',add:'+ הוסף מקום',
+  typ:'שעות אופייניות ביום {d} — לחץ על עמודה',repT:'מה המצב עכשיו? דווח ועזור לאחרים',close:'סגירה',cancel:'ביטול',
+  addT:'הוספת מקום',addS:'בדיקת AI תחפש ברשת אם המקום קיים. אם כן — הוא יאושר מיד לכולם.',
+  phN:'שם המקום',phA:'עיר / אזור',send:'בדיקה ושליחה',
+  modT:'ממתינים לבדיקה ידנית',modS:'מקומות שה-AI לא הצליח לאמת. רק אתה רואה את המסך הזה.',
+  ok:'אישור',no:'דחייה',noPend:'אין הצעות ממתינות',empty:'אין מקומות שתואמים לסינון',
+  me:'אני כאן',myLoc:'📍 המיקום שלי',allP:'כל המקומות',waiting:'{n} מקומות ממתינים לבדיקה ידנית',check:'בדיקה ←',
+  note:'הסולם כאן מוחלט: 100% זה ממש אין איפה לדרוך. הנתונים הם הערכה, לא מדידה. דיווחי עומס נשמרים במכשיר שלך.',
+  hint:'מפה מ-OpenStreetMap · לחץ על כפתור המיקום כדי לאתר אותך · מיקומי המקומות מקורבים',
+  tRep:'תודה! הדיווח נקלט',tAdd:'אומת ואושר — המקום מופיע לכולם',tPend:'ה-AI לא אימת — נשלח לבדיקה ידנית',tMe:'המיקום שלך סומן',
+  eShort:'צריך שם מקום ואזור.',eDb:'אין חיבור לאחסון המשותף — נסה לרענן.',eDup:'המקום כבר קיים ברשימה.',
+  prog:'מחפש ברשת אם המקום קיים…',srcAi:'שעות העומס הוערכו ע"י AI — לא נתוני גוגל רשמיים.',srcCat:'דפוס שעות אופייני לקטגוריה.',
+  days:['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],dir:'rtl'},
+ en:{manual:'Set manually',t:'How Busy?',demo:'Demo data',all:'All',bar:'Bars',club:'Clubs',street:'Streets & nightlife',beach:'Beaches',rest:'Restaurants',park:'Parking',
+  areas:'All areas',sName:'By name A-Z',sFree:'Least busy ↑',sNear:'Nearest 📍',
+  l0:'Empty',l1:'Pleasant',l2:'Busy',l3:'Packed',shut:'Closed',opens:'Opens at ',rep:'Report',est:'Estimate',now:'now',
+  min:'{n} min ago',hr:'{n} h ago',add:'+ Add place',
+  typ:'Typical hours on {d} — tap a bar',repT:'How is it right now? Report and help others',close:'Close',cancel:'Cancel',
+  addT:'Add a place',addS:'An AI check searches the web to see if the place is real. If it is, it is approved for everyone at once.',
+  phN:'Place name',phA:'City / area',send:'Check and submit',
+  modT:'Waiting for manual review',modS:'Places the AI could not verify. Only you see this screen.',
+  ok:'Approve',no:'Reject',noPend:'No pending suggestions',empty:'No places match this filter',
+  me:'You are here',myLoc:'📍 My location',allP:'All places',waiting:'{n} places awaiting review',check:'Review →',
+  note:'The scale is absolute: 100% means there is nowhere left to stand. These are estimates, not measurements. Your reports stay on your device.',
+  hint:'Map from OpenStreetMap · tap the location button to find yourself · place positions are approximate',
+  tRep:'Thanks! Report received',tAdd:'Verified and approved — the place is live for everyone',tPend:'The AI could not verify it — sent for manual review',tMe:'Your location is set',
+  eShort:'A place name and an area are required.',eDb:'No connection to shared storage — try refreshing.',eDup:'That place is already on the list.',
+  prog:'Searching the web for this place…',srcAi:'Busy hours estimated by AI — not official Google data.',srcCat:'Typical pattern for this category.',
+  days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dir:'ltr'},
+ ar:{manual:'تحديد يدوي',t:'كم مزدحم؟',demo:'بيانات تجريبية',all:'الكل',bar:'بارات',club:'نوادٍ',street:'شوارع وترفيه',beach:'شواطئ',rest:'مطاعم',park:'مواقف',
+  areas:'كل المناطق',sName:'حسب الاسم',sFree:'الأقل ازدحامًا ↑',sNear:'الأقرب 📍',
+  l0:'فارغ',l1:'مريح',l2:'مزدحم',l3:'مكتظ',shut:'مغلق',opens:'يفتح في ',rep:'تقرير',est:'تقدير',now:'الآن',
+  min:'قبل {n} د',hr:'قبل {n} س',add:'+ أضف مكانًا',
+  typ:'الساعات المعتادة يوم {d} — اضغط على عمود',repT:'كيف الوضع الآن؟ أبلغ وساعد الآخرين',close:'إغلاق',cancel:'إلغاء',
+  addT:'إضافة مكان',addS:'سيبحث الذكاء الاصطناعي في الشبكة للتحقق من وجود المكان. إن وُجد يُعتمد فورًا للجميع.',
+  phN:'اسم المكان',phA:'المدينة / المنطقة',send:'تحقق وإرسال',
+  modT:'بانتظار المراجعة اليدوية',modS:'أماكن لم يستطع الذكاء الاصطناعي التحقق منها. أنت وحدك ترى هذه الشاشة.',
+  ok:'موافقة',no:'رفض',noPend:'لا توجد اقتراحات معلقة',empty:'لا توجد أماكن مطابقة',
+  me:'أنا هنا',myLoc:'📍 موقعي',allP:'كل الأماكن',waiting:'{n} أماكن بانتظار المراجعة',check:'مراجعة ←',
+  note:'المقياس مطلق: 100% تعني أنه لا مكان للوقوف. هذه تقديرات وليست قياسات. تبقى تقاريرك على جهازك.',
+  hint:'خريطة من OpenStreetMap · اضغط زر الموقع لتحديد مكانك · مواقع الأماكن تقريبية',
+  tRep:'شكرًا! تم استلام التقرير',tAdd:'تم التحقق والاعتماد — المكان ظاهر للجميع',tPend:'تعذر التحقق — أُرسل للمراجعة اليدوية',tMe:'تم تحديد موقعك',
+  eShort:'يلزم اسم المكان والمنطقة.',eDb:'لا اتصال بالتخزين المشترك — حدّث الصفحة.',eDup:'المكان موجود بالفعل.',
+  prog:'جارٍ البحث في الشبكة…',srcAi:'ساعات الازدحام مقدّرة بالذكاء الاصطناعي — ليست بيانات غوغل رسمية.',srcCat:'النمط المعتاد لهذه الفئة.',
+  days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],dir:'rtl'},
+ ru:{manual:'Отметить вручную',t:'Насколько людно?',demo:'Демо-данные',all:'Все',bar:'Бары',club:'Клубы',street:'Улицы и досуг',beach:'Пляжи',rest:'Рестораны',park:'Парковки',
+  areas:'Все районы',sName:'По названию',sFree:'Свободнее ↑',sNear:'Ближайшие 📍',
+  l0:'Пусто',l1:'Спокойно',l2:'Людно',l3:'Битком',shut:'Закрыто',opens:'Откроется в ',rep:'Отчёт',est:'Оценка',now:'сейчас',
+  min:'{n} мин назад',hr:'{n} ч назад',add:'+ Добавить место',
+  typ:'Обычные часы, {d} — нажмите на столбец',repT:'Как сейчас? Сообщите и помогите другим',close:'Закрыть',cancel:'Отмена',
+  addT:'Добавить место',addS:'ИИ ищет в сети, существует ли место. Если да — оно сразу появляется у всех.',
+  phN:'Название места',phA:'Город / район',send:'Проверить и отправить',
+  modT:'Ожидают ручной проверки',modS:'Места, которые ИИ не подтвердил. Этот экран видите только вы.',
+  ok:'Принять',no:'Отклонить',noPend:'Нет заявок',empty:'Нет мест по этому фильтру',
+  me:'Вы здесь',myLoc:'📍 Моё место',allP:'Все места',waiting:'{n} мест ждут проверки',check:'Проверить →',
+  note:'Шкала абсолютная: 100% — стоять негде. Это оценка, а не измерение. Ваши отчёты хранятся на вашем устройстве.',
+  hint:'Карта OpenStreetMap · нажмите кнопку геопозиции · координаты мест приблизительные',
+  tRep:'Спасибо! Отчёт принят',tAdd:'Подтверждено — место видно всем',tPend:'ИИ не подтвердил — отправлено на проверку',tMe:'Ваше местоположение отмечено',
+  eShort:'Нужны название и район.',eDb:'Нет связи с общим хранилищем — обновите страницу.',eDup:'Это место уже в списке.',
+  prog:'Ищу место в сети…',srcAi:'Часы загруженности оценены ИИ — это не данные Google.',srcCat:'Типичный профиль категории.',
+  days:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],dir:'ltr'},
+ fr:{manual:'Placer à la main',t:'C\u2019est bondé ?',demo:'Données démo',all:'Tout',bar:'Bars',club:'Clubs',street:'Rues et sorties',beach:'Plages',rest:'Restaurants',park:'Parkings',
+  areas:'Toutes les zones',sName:'Par nom',sFree:'Moins bondé ↑',sNear:'Au plus près 📍',
+  l0:'Vide',l1:'Agréable',l2:'Fréquenté',l3:'Bondé',shut:'Fermé',opens:'Ouvre à ',rep:'Signalement',est:'Estimation',now:'maintenant',
+  min:'il y a {n} min',hr:'il y a {n} h',add:'+ Ajouter un lieu',
+  typ:'Heures habituelles le {d} — touchez une barre',repT:'C\u2019est comment maintenant ? Signalez-le',close:'Fermer',cancel:'Annuler',
+  addT:'Ajouter un lieu',addS:'Une vérification par IA cherche sur le web si le lieu existe. Si oui, il est publié aussitôt.',
+  phN:'Nom du lieu',phA:'Ville / quartier',send:'Vérifier et envoyer',
+  modT:'En attente de vérification',modS:'Lieux que l\u2019IA n\u2019a pas pu vérifier. Vous seul voyez cet écran.',
+  ok:'Valider',no:'Refuser',noPend:'Aucune proposition en attente',empty:'Aucun lieu ne correspond',
+  me:'Vous êtes ici',myLoc:'📍 Ma position',allP:'Tous les lieux',waiting:'{n} lieux à vérifier',check:'Vérifier →',
+  note:'L\u2019échelle est absolue : 100% signifie qu\u2019il n\u2019y a plus de place. Ce sont des estimations. Vos signalements restent sur votre appareil.',
+  hint:'Carte OpenStreetMap · touchez le bouton de position · les emplacements sont approximatifs',
+  tRep:'Merci ! Signalement enregistré',tAdd:'Vérifié et publié pour tous',tPend:'L\u2019IA n\u2019a pas pu vérifier — envoyé en vérification',tMe:'Votre position est enregistrée',
+  eShort:'Nom du lieu et zone requis.',eDb:'Pas de connexion au stockage partagé — rafraîchissez.',eDup:'Ce lieu est déjà dans la liste.',
+  prog:'Recherche du lieu sur le web…',srcAi:'Heures estimées par IA — pas des données Google.',srcCat:'Profil habituel de la catégorie.',
+  days:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],dir:'ltr'}};
+let LG=(()=>{try{const s=localStorage.getItem('crowd-lang');if(s&&L[s])return s}catch(e){}
+ const n=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase();
+ if(n.startsWith('he')||n.startsWith('iw'))return 'he';
+ for(const k of ['ar','ru','fr'])if(n.startsWith(k))return k;
+ return 'en'})();
+const T=(k,v)=>{let s=(L[LG]&&L[LG][k])!==undefined?L[LG][k]:L.en[k];
+ if(v)for(const q in v)s=String(s).split('{'+q+'}').join(v[q]);return s};
+function setLang(x){LG=x;try{localStorage.setItem('crowd-lang',x)}catch(e){}
+ document.documentElement.lang=x;document.documentElement.dir=T('dir');
+ applyI18n();paintTabs();paintAreas();paintList()}
+function applyI18n(){
+ document.documentElement.lang=LG;document.documentElement.dir=T('dir');
+ document.title=T('t');
+ const set=(id,v)=>{const e=el(id);if(e)e.textContent=v};
+ set('demobadge',T('demo'));set('fab',T('add'));set('note',T('note'));set('maphint',T('hint'));
+ set('addtit',T('addT'));set('addsub',T('addS'));set('f-send',T('send'));
+ set('modtit',T('modT'));set('modsub',T('modS'));
+ set('zhere',T('myLoc'));set('zfit',T('allP'));set('zme',T('manual'));
+ const lg=el('logo');if(lg)lg.textContent=T('t');
+ const fn=el('f-name'),fa=el('f-area');if(fn)fn.placeholder=T('phN');if(fa)fa.placeholder=T('phA');
+ document.querySelectorAll('.close').forEach((b,i)=>b.textContent=i===1?T('cancel'):T('close'));
+ set('reptit',T('repT'));
+ const lgd=el('legend');if(lgd)lgd.innerHTML=[0,1,2,3].map(i=>
+  `<span><i style="background:var(${LVL[i].c})"></i>${esc(T('l'+i))}</span>`).join('');
+ const sel=el('langsel');if(sel)sel.value=LG;
+}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.codePointAt(0))>>>0;return h};
 const all=()=>BASE.concat(added);
-const lvl=p=>LVL.find(l=>p<l.m);
+const lvl=p=>{const x=LVL.find(l=>p<l.m);return{...x,n:T(x.k)}};
 const now=()=>new Date();
 function typical(v,h,d){
  const wd=d===undefined?now().getDay():d,hh=(h+24)%24,nd=hh<5?(wd+6)%7:wd;
@@ -428,14 +539,14 @@ function level(v){const h=now().getHours(),f=fresh(v.id);
  if(!f.length)return{p:base,src:null};
  const avg=f.reduce((a,r)=>a+r.v,0)/f.length;
  return{p:Math.max(1,Math.min(100,Math.round(base*.35+avg*.65))),src:f[f.length-1].t}}
-function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'עכשיו':m<60?'לפני '+m+' דק׳':'לפני '+Math.round(m/60)+' ש׳'}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?T('now'):m<60?T('min',{n:m}):T('hr',{n:Math.round(m/60)})}
 function toast(msg){el('toasttxt').textContent=msg;const t=el('toast');t.dataset.show='1';clearTimeout(t._h);t._h=setTimeout(()=>t.dataset.show='0',2600)}
 function open_(id){el(id).dataset.open='1'}
 function closeAll(){document.querySelectorAll('.sheet').forEach(s=>s.dataset.open='0')}
 
-function paintTabs(){el('tabs').innerHTML=CATS.map(c=>`<button class="tab" data-c="${c.id}" aria-pressed="${c.id===st.cat}">${esc(c.n)}</button>`).join('')}
+function paintTabs(){el('tabs').innerHTML=CATS.map(c=>`<button class="tab" data-c="${c.id}" aria-pressed="${c.id===st.cat}">${esc(CATN(c.id))}</button>`).join('')}
 function paintAreas(){const as=[...new Set(all().map(v=>v.a))].sort((a,b)=>a.localeCompare(b,'he'));
- el('area').innerHTML=`<option value="all">כל האזורים</option>`+as.map(a=>`<option value="${esc(a)}"${a===st.area?' selected':''}>${esc(a)}</option>`).join('')}
+ el('area').innerHTML=`<option value="all">${esc(T('areas'))}</option>`+as.map(a=>`<option value="${esc(a)}"${a===st.area?' selected':''}>${esc(a)}</option>`).join('')}
 
 function paintList(){
  let rows=all().filter(v=>(st.cat==='all'||v.c===st.cat)&&(st.area==='all'||v.a===st.area)).map(v=>({v,...level(v)}));
@@ -443,13 +554,13 @@ function paintList(){
  rows.sort((a,b)=>st.sort==='near'?near(a.v)-near(b.v):st.sort?a.p-b.p:a.v.n.localeCompare(b.v.n,'he'));
  el('list').innerHTML=rows.length?rows.map(({v,p,src,closed})=>{const l=lvl(p),o=hoursOf(v);return `
  <button class="card" data-id="${esc(v.id)}" data-closed="${closed?1:0}">
-  <div class="chead"><div class="cname">${esc(v.n)}</div>${v.id[0]==='p'?'<span class="new">חדש</span>':''}${closed?'<span class="shut">סגור</span>':''}<div class="carea">${esc(v.a)}</div></div>
+  <div class="chead"><div class="cname">${esc(v.n)}</div>${v.id[0]==='p'?'<span class="new">חדש</span>':''}${closed?`<span class="shut">${esc(T('shut'))}</span>`:''}<div class="carea">${esc(v.a)}</div></div>
   <div class="bar"><div class="fill" style="width:${closed?100:p}%;background:${closed?'var(--card2)':`var(${l.c})`}"></div></div>
-  <div class="cfoot">${closed?`<div class="status" style="color:var(--dim)">סגור</div><div class="meta">נפתח ב-${hhmm(o[0])}</div>`
+  <div class="cfoot">${closed?`<div class="status" style="color:var(--dim)">${esc(T('shut'))}</div><div class="meta">${esc(T('opens'))}${hhmm(o[0])}</div>`
    :`<div class="pct" style="color:var(${l.c})">${p}%</div>
    <div class="status" style="color:var(${l.c})">${l.n}</div>
-   <div class="meta">${(()=>{const c=xy(v);return mePos&&c?kmTxt(dist(mePos,c))+' · ':''})()}${src?'דיווח '+ago(src):'הערכה'}</div>`}</div>
- </button>`}).join(''):`<div class="empty">אין מקומות שתואמים לסינון</div>`;
+   <div class="meta">${(()=>{const c=xy(v);return mePos&&c?kmTxt(dist(mePos,c))+' · ':''})()}${src?esc(T('rep'))+' '+ago(src):esc(T('est'))}</div>`}</div>
+ </button>`}).join(''):`<div class="empty">${esc(T('empty'))}</div>`;
  el('list').querySelectorAll('.card').forEach(b=>b.onclick=()=>openSheet(b.dataset.id));
  lastRows=rows;
  paintMap(rows);
@@ -483,7 +594,7 @@ function initMap(){
   el('maphint').textContent='איתור GPS דורש כתובת מאובטחת (https). בינתיים — לחץ על המפה במקום שבו אתה נמצא.';
   const once=e=>{mePos=[e.lngLat.lat,e.lngLat.lng];
    try{localStorage.setItem('crowd-me',JSON.stringify(mePos))}catch(_){}
-   mlMap.off('click',once);paintList();toast('המיקום שלך סומן')};
+   mlMap.off('click',once);paintList();toast(T('tMe'))};
   if(mlMap)mlMap.on('click',once)};
  el('zfit').onclick=fitAll;
 }
@@ -513,7 +624,7 @@ function paintMap(rows){
   d.title=r.v.n+' — '+(r.closed?'סגור':r.p+'%')});
  for(const [id,mk] of mlMk)if(!seen.has(id)){mk.remove();mlMk.delete(id)}
  if(mePos){const lngLat=[mePos[1],mePos[0]];
-  if(!meMk){const d=document.createElement('div');d.className='pin';d.style.background='#3b82f6';d.title='אני כאן';
+  if(!meMk){const d=document.createElement('div');d.className='pin';d.style.background='#3b82f6';d.title=T('me');
    meMk=new maplibregl.Marker({element:d}).setLngLat(lngLat).addTo(mlMap)}
   else meMk.setLngLat(lngLat)}
 }
@@ -524,18 +635,18 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  el('dsub').textContent=v.a+' · '+CN(v.c)+' · '+openTxt(v);
  el('dpct').textContent=p+'%';el('dpct').style.color=`var(${l.c})`;
  el('dstatus').textContent=l.n;el('dstatus').style.color=`var(${l.c})`;
- el('dmeta').textContent=isOpen(v,h)?(src?'מבוסס על דיווח '+ago(src):'הערכה לפי שעות אופייניות'):('סגור עכשיו · נפתח ב-'+hhmm(hoursOf(v)[0]));
+ el('dmeta').textContent=isOpen(v,h)?(src?T('rep')+' '+ago(src):T('est')):(T('shut')+' · '+T('opens')+hhmm(hoursOf(v)[0]));
  let day=now().getDay(),pick=h;
  const HRS=Array.from({length:18},(_,i)=>(i+6)%24);
  const readout=()=>{const sh=!isOpen(v,pick),t=sh?0:typical(v,pick,day),l=lvl(t),isNow=pick===h&&day===now().getDay();
-  el('read').innerHTML=(sh?`<b style="color:var(--dim)">סגור</b>`:`<b style="color:var(${l.c})">${t}%</b><span style="color:var(${l.c})">${l.n}</span>`)+
-   `<small>יום ${esc(DAYS[day])} · ${String(pick).padStart(2,'0')}:00${isNow?' · עכשיו':''}</small>`;
+  el('read').innerHTML=(sh?`<b style="color:var(--dim)">${esc(T('shut'))}</b>`:`<b style="color:var(${l.c})">${t}%</b><span style="color:var(${l.c})">${l.n}</span>`)+
+   `<small>${esc(T('days')[day])} · ${String(pick).padStart(2,'0')}:00${isNow?' · '+esc(T('now')):''}</small>`;
   el('chart').querySelectorAll('.hcol').forEach(c=>c.dataset.sel=(+c.dataset.h===pick?'1':'0'))};
  const drawChart=()=>{
-  el('charttit').textContent='שעות אופייניות ביום '+DAYS[day]+' — לחץ על עמודה';
-  el('days').innerHTML=DAYS.map((d,i)=>{
+  el('charttit').textContent=T('typ',{d:T('days')[day]});
+  el('days').innerHTML=T('days').map((d,i)=>{
    const pk=Math.max(...Array.from({length:24},(_,hh)=>typical(v,hh,i)));
-   return `<button class="day" data-d="${i}" aria-pressed="${i===day}" aria-label="${esc(d)}">${esc(d[0]==='ש'?d.slice(0,2):d[0])}<i style="background:var(${lvl(pk).c})"></i></button>`}).join('');
+   return `<button class="day" data-d="${i}" aria-pressed="${i===day}" aria-label="${esc(d)}">${esc(LG==='he'?(d[0]==='ש'?d.slice(0,2):d[0]):d.slice(0,2))}<i style="background:var(${lvl(pk).c})"></i></button>`}).join('');
   el('days').querySelectorAll('.day').forEach(b=>b.onclick=()=>{
    day=+b.dataset.d;
    pick=day===now().getDay()&&isOpen(v,h)?h:HRS.reduce((a,x)=>(isOpen(v,x)?typical(v,x,day):-1)>(isOpen(v,a)?typical(v,a,day):-1)?x:a,HRS[0]);
@@ -545,21 +656,21 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
   el('chart').querySelectorAll('.hcol').forEach(c=>c.onclick=()=>{pick=+c.dataset.h;readout()});
   readout()};
  drawChart();
- el('dsrc').textContent=Array.isArray(v.h)?'שעות העומס הוערכו ע"י AI לפי מידע מהרשת — לא נתוני גוגל רשמיים.':'דפוס שעות אופייני לקטגוריה.';
- el('rbtns').innerHTML=REP.map(r=>`<button class="rb" data-v="${r.v}">${esc(r.n)}</button>`).join('');
+ el('dsrc').textContent=Array.isArray(v.h)?T('srcAi'):T('srcCat');
+ el('rbtns').innerHTML=REP.map(r=>`<button class="rb" data-v="${r.v}">${esc(T(r.k))} ${r.e}</button>`).join('');
  el('rbtns').querySelectorAll('.rb').forEach(b=>b.onclick=()=>report(id,+b.dataset.v));
  open_('sheet');
 }
 function report(id,v){reports.push({id,v,t:Date.now()});
  reports=reports.filter(r=>Date.now()-r.t<24*36e5);
  try{localStorage.setItem(KEY,JSON.stringify(reports))}catch(e){}
- closeAll();paintList();toast('תודה! הדיווח נקלט')}
+ closeAll();paintList();toast(T('tRep'))}
 
 el('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;st.cat=b.dataset.c;paintTabs();paintList()};
 el('area').onchange=e=>{st.area=e.target.value;paintList()};
-const SORTS=[false,true,'near'],SORTN={false:'לפי שם א-ת',true:'מהכי פנוי ↑','near':'הכי קרוב 📍'};
+const SORTS=[false,true,'near'],SORTN=()=>({false:T('sName'),true:T('sFree'),'near':T('sNear')});
 el('sort').onclick=()=>{let i=SORTS.indexOf(st.sort);st.sort=SORTS[(i+1)%(mePos?3:2)];
- el('sort').setAttribute('aria-pressed',st.sort!==false);el('sort').textContent=SORTN[st.sort];paintList()};
+ el('sort').setAttribute('aria-pressed',st.sort!==false);el('sort').textContent=SORTN()[st.sort];paintList()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeAll()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 function tick(){const d=now();el('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
@@ -586,19 +697,19 @@ async function verify(n,a,c){
 el('f-send').onclick=async()=>{
  const n=el('f-name').value.trim(),a=el('f-area').value.trim(),c=el('f-cat').value;
  el('f-err').textContent='';
- if(n.length<2||a.length<2){el('f-err').textContent='צריך שם מקום ואזור.';return}
- if(!db||!uid){el('f-err').textContent='אין חיבור לאחסון המשותף — נסה לרענן.';return}
+ if(n.length<2||a.length<2){el('f-err').textContent=T('eShort');return}
+ if(!db||!uid){el('f-err').textContent=T('eDb');return}
  if(busy)return;busy=true;el('f-send').disabled=true;
- el('f-prog').textContent='מחפש ברשת אם המקום קיים…';
+ el('f-prog').textContent=T('prog');
  try{
-  if(all().some(v=>v.n===n&&v.a===a))throw new Error('המקום כבר קיים ברשימה.');
+  if(all().some(v=>v.n===n&&v.a===a))throw new Error(T('eDup'));
   const id='p'+Date.now().toString(36)+hash(n+a).toString(36);
   const res=await verify(n,a,c);
   if(res.ok){
    const doc={n,c,a,at:Date.now(),by:uid,v:1,k:res.k||80};if(res.hours)doc.h=res.hours;if(res.o)doc.o=res.o;
    await db.doc('places/'+id).set(doc);
    el('f-name').value='';el('f-area').value='';closeAll();
-   toast('אומת ואושר אוטומטית — המקום מופיע לכולם');
+   toast(T('tAdd'));
   }else{
    const ref=db.doc('subs/'+uid),snap=await ref.get();
    const items=((snap.exists&&snap.data().items)||[]).map(x=>({...x}));
@@ -606,7 +717,7 @@ el('f-send').onclick=async()=>{
    items.push({id,n,c,a,at:Date.now(),st:'pending',why:res.why||''});
    await ref.set({items});
    el('f-name').value='';el('f-area').value='';closeAll();
-   toast('ה-AI לא הצליח לאמת — נשלח לבדיקה ידנית');
+   toast(T('tPend'));
   }
  }catch(err){el('f-err').textContent=err.message||'השליחה נכשלה. נסה שוב.'}
  el('f-prog').textContent='';busy=false;el('f-send').disabled=false;
@@ -614,13 +725,13 @@ el('f-send').onclick=async()=>{
 
 function paintMod(){
  el('modbar').dataset.on=isOwner&&pending.length?'1':'0';
- el('modtxt').innerHTML=`<b>${pending.length}</b> מקומות ממתינים לבדיקה ידנית`;
+ el('modtxt').textContent=T('waiting',{n:pending.length});
  el('queue').innerHTML=pending.length?pending.map(p=>`
   <div class="qrow"><div style="font-weight:700">${esc(p.n)}</div>
    <div class="dsub">${esc(p.a)} · ${esc(CN(p.c))} · ${ago(p.at)}</div>
    ${p.why?`<div class="why">${esc(p.why)}</div>`:''}
-   <div class="qact"><button class="yes" data-ok="1" data-u="${esc(p.u)}" data-i="${esc(p.id)}">אישור</button>
-   <button class="no" data-ok="0" data-u="${esc(p.u)}" data-i="${esc(p.id)}">דחייה</button></div></div>`).join(''):`<div class="empty">אין הצעות ממתינות</div>`;
+   <div class="qact"><button class="yes" data-ok="1" data-u="${esc(p.u)}" data-i="${esc(p.id)}">${esc(T('ok'))}</button>
+   <button class="no" data-ok="0" data-u="${esc(p.u)}" data-i="${esc(p.id)}">${esc(T('no'))}</button></div></div>`).join(''):`<div class="empty">${esc(T('noPend'))}</div>`;
  el('queue').querySelectorAll('button').forEach(b=>b.onclick=()=>decide(b.dataset.u,b.dataset.i,b.dataset.ok==='1'));
 }
 el('modbar').onclick=()=>{paintMod();open_('modsheet')};
@@ -654,8 +765,11 @@ async function boot(){
 }
 
 function start(s){if(s&&s.cat)st={...st,...s};
+ applyI18n();
+ const ls=el('langsel');if(ls)ls.onchange=e=>setLang(e.target.value);
+ const gc=el('gocheck');if(gc)gc.textContent=T('check');
  paintTabs();paintAreas();paintList();tick();
- el('sort').setAttribute('aria-pressed',st.sort!==false);el('sort').textContent=SORTN[st.sort];
+ el('sort').setAttribute('aria-pressed',st.sort!==false);el('sort').textContent=SORTN()[st.sort];
  setInterval(()=>{tick();paintList()},60000);
  addEventListener('claude:export',e=>e.detail.setRows('#list',all().map(v=>{const{p}=level(v);
   return{'מקום':v.n,'אזור':v.a,'קטגוריה':CN(v.c),'עומס':p+'%','סטטוס':lvl(p).n}})));
