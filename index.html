@@ -286,10 +286,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <div class="panel">
     <div class="grab"></div>
     <div class="dname">חיבור שרת דיווחים</div>
-    <div class="dsub">מתוך Supabase: Settings ← API. נשמר במכשיר שלך, ואפשר להוריד מכאן קובץ מוכן להעלאה.</div>
+    <div class="dsub">הדבק את כתובת ה-Web app מ-Google Apps Script (או URL+מפתח של Supabase). נשמר במכשיר שלך, ואפשר להוריד מכאן קובץ מוכן להעלאה.</div>
     <div style="height:16px"></div>
-    <input class="fld" id="cfg-url" placeholder="Project URL" autocomplete="off" spellcheck="false">
-    <input class="fld" id="cfg-key" placeholder="anon public key" autocomplete="off" spellcheck="false">
+    <input class="fld" id="cfg-url" placeholder="קישור מלא-מראש של הטופס" autocomplete="off" spellcheck="false">
+    <input class="fld" id="cfg-key" placeholder="קישור CSV של הגיליון" autocomplete="off" spellcheck="false">
     <div class="err" id="cfg-msg"></div>
     <button class="primary" id="cfg-save">שמירה ובדיקה</button>
     <button class="close" id="cfg-dl">הורדת config.js</button>
@@ -560,14 +560,55 @@ const isPromo=v=>{const e=PROMO[v.n+'|'+v.a];
 let LOCALCFG=null;try{LOCALCFG=JSON.parse(localStorage.getItem('crowd-cfg')||'null')}catch(e){}
 const API={url:(LOCALCFG&&LOCALCFG.url)||(window.CROWD_API&&window.CROWD_API.url)||'',
            key:(LOCALCFG&&LOCALCFG.key)||(window.CROWD_API&&window.CROWD_API.key)||''};
-const apiOn=()=>!!(API.url&&API.key);
+const gasMode=()=>/script\.google(usercontent)?\.com/.test(API.url);
+const formMode=()=>/docs\.google\.com\/forms\//.test(API.url);
+// the prefilled link carries the field ids; markers map each id to its meaning
+function formCfg(){
+ try{
+  const u=new URL(API.url),map={};
+  u.searchParams.forEach((v,k)=>{if(!/^entry\./.test(k))return;
+   const t=String(v).trim().toUpperCase();
+   if(t==='PLACE')map.place=k;else if(t==='KIND')map.kind=k;
+   else if(t==='11')map.val=k;else if(t==='22')map.val2=k});
+  return {post:u.origin+u.pathname.replace(/\/viewform.*$/,'/formResponse'),map};
+ }catch(e){return null}
+}
+function csvRows(txt){
+ const out=[];let row=[],f='',q=false;
+ for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;
+  else if(c===','){row.push(f);f=''}
+  else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}
+  else if(c!=='\r')f+=c}
+ if(f||row.length){row.push(f);out.push(row)}
+ return out;
+}
+const apiOn=()=>!!(API.url&&(API.key||gasMode()));
 let remote=[],remoteAt=0;
 async function apiLoad(){
  if(!apiOn())return;
  try{
   const since=new Date(Date.now()-30*864e5).toISOString();
-  const r=await fetch(API.url+'/rest/v1/reports?select=place,kind,val,val2,created_at&created_at=gte.'+since+'&order=created_at.desc&limit=5000',
-   {headers:{apikey:API.key,Authorization:'Bearer '+API.key}});
+  if(formMode()){
+   const r0=await fetch(API.key,{cache:'no-store'});
+   if(!r0.ok)throw 0;
+   const rows=csvRows(await r0.text());
+   if(!rows.length)throw 0;
+   const head=rows[0].map(x=>String(x).trim().toLowerCase());
+   const ix=n=>{const i=head.indexOf(n);return i<0?-1:i};
+   const cP=ix('place')>=0?ix('place'):1,cK=ix('kind')>=0?ix('kind'):2,
+         cV=ix('val')>=0?ix('val'):3,cV2=ix('val2')>=0?ix('val2'):4;
+   remote=rows.slice(1).filter(r=>r.length>cK).map(r=>({
+    id:String(r[cP]||''),kind:String(r[cK]||''),
+    v:parseInt(r[cV],10)||0,b:parseInt(r[cV2],10)||0,
+    t:Date.parse(r[0])||Date.now()}));
+   remoteAt=Date.now();paintList();return;
+  }
+  const r=gasMode()
+   ? await fetch(API.url+(API.url.indexOf('?')<0?'?':'&')+'action=list&since='+encodeURIComponent(since))
+   : await fetch(API.url+'/rest/v1/reports?select=place,kind,val,val2,created_at&created_at=gte.'+since+'&order=created_at.desc&limit=5000',
+     {headers:{apikey:API.key,Authorization:'Bearer '+API.key}});
   if(!r.ok)throw 0;
   const rows=await r.json();
   remote=rows.map(x=>({id:String(x.place||''),kind:String(x.kind||''),v:+x.val||0,b:+x.val2||0,t:Date.parse(x.created_at)||0}));
@@ -577,9 +618,23 @@ async function apiLoad(){
 async function apiSend(place,kind,val,val2){
  if(!apiOn())return false;
  try{
-  const r=await fetch(API.url+'/rest/v1/reports',{method:'POST',
-   headers:{apikey:API.key,Authorization:'Bearer '+API.key,'Content-Type':'application/json',Prefer:'return=minimal'},
-   body:JSON.stringify({place,kind,val,val2})});
+  if(formMode()){
+   const c=formCfg();
+   if(!c||!c.map.place||!c.map.kind)return false;
+   const fd=new URLSearchParams();
+   fd.append(c.map.place,place);fd.append(c.map.kind,kind);
+   if(c.map.val)fd.append(c.map.val,String(val));
+   if(c.map.val2)fd.append(c.map.val2,String(val2));
+   try{await fetch(c.post,{method:'POST',mode:'no-cors',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()});
+    return true}catch(e){return false}
+  }
+  const body=JSON.stringify({place,kind,val,val2});
+  const r=gasMode()
+   // text/plain keeps the browser from sending a preflight, which Apps Script cannot answer
+   ? await fetch(API.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body})
+   : await fetch(API.url+'/rest/v1/reports',{method:'POST',
+     headers:{apikey:API.key,Authorization:'Bearer '+API.key,'Content-Type':'application/json',Prefer:'return=minimal'},body});
   return r.ok;
  }catch(e){return false}
 }
@@ -729,7 +784,8 @@ function applyI18n(){
  set('zhere',T('myLoc'));set('zfit',T('allP'));set('zme',T('manual'));
  const lg=el('logo');if(lg)lg.textContent=T('t');
  const fn=el('f-name'),fa=el('f-area');if(fn)fn.placeholder=T('phN');if(fa)fa.placeholder=T('phA');
- document.querySelectorAll('.close').forEach((b,i)=>b.textContent=i===1?T('cancel'):T('close'));
+ document.querySelectorAll('.close:not(#cfg-dl)').forEach((b,i)=>b.textContent=i===1?T('cancel'):T('close'));
+ const dlb=el('cfg-dl');if(dlb)dlb.textContent='⬇ config.js';
  set('reptit',T('repT'));
  const lgd=el('legend');if(lgd)lgd.innerHTML=[0,1,2,3].map(i=>
   `<span><i style="background:var(${LVL[i].c})"></i>${esc(T('l'+i))}</span>`).join('');
@@ -1023,13 +1079,19 @@ function start(s){if(s&&s.cat)st={...st,...s};
  const sv=el('cfg-save');
  if(sv)sv.onclick=async()=>{
   const u=el('cfg-url').value.trim().replace(/\/$/,''),k=el('cfg-key').value.trim();
-  if(!u||!k){el('cfg-msg').textContent='צריך את שני הערכים';return}
+  const gas=/script\.google(usercontent)?\.com/.test(u),frm=/docs\.google\.com\/forms\//.test(u);
+  if(!u||(!k&&!gas)){el('cfg-msg').textContent=gas?'צריך כתובת':'צריך את שני הקישורים';return}
   try{localStorage.setItem('crowd-cfg',JSON.stringify({url:u,key:k}))}catch(e){}
   API.url=u;API.key=k;
   el('cfg-msg').style.color='var(--dim)';el('cfg-msg').textContent='בודק…';
-  try{const r=await fetch(u+'/rest/v1/reports?select=place&limit=1',{headers:{apikey:k,Authorization:'Bearer '+k}});
+  if(frm){const c=formCfg();
+   if(!c||!c.map.place||!c.map.kind){el('cfg-msg').style.color='var(--max)';
+    el('cfg-msg').textContent='הקישור של הטופס לא מכיל את הסימונים PLACE ו-KIND';return}}
+  try{const r=gas
+    ? await fetch(u+(u.indexOf('?')<0?'?':'&')+'action=list&since='+encodeURIComponent(new Date(Date.now()-864e5).toISOString()))
+    : await fetch(u+'/rest/v1/reports?select=place&limit=1',{headers:{apikey:k,Authorization:'Bearer '+k}});
    el('cfg-msg').style.color=r.ok?'var(--ok)':'var(--max)';
-   el('cfg-msg').textContent=r.ok?'מחובר — הדיווחים משותפים':'השרת החזיר שגיאה '+r.status+' (בדוק שהטבלה reports נוצרה)';
+   el('cfg-msg').textContent=r.ok?'מחובר — הדיווחים משותפים':'השרת החזיר שגיאה '+r.status;
    if(r.ok)apiLoad();
   }catch(e){el('cfg-msg').style.color='var(--max)';el('cfg-msg').textContent='אין חיבור לשרת — בדוק את ה-URL'}};
  const dl=el('cfg-dl');
