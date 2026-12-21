@@ -496,7 +496,13 @@ const L={
   prog:'Recherche du lieu sur le web…',srcAi:'Heures estimées par IA — pas des données Google.',srcCat:'Profil habituel de la catégorie.',
   days:['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],dir:'ltr'}};
 let LG=(()=>{try{const s=localStorage.getItem('crowd-lang');if(s&&L[s])return s}catch(e){}
+ // in Israel the app is Hebrew, whatever language the phone is set to
+ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
  const n=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase();
+ if(/Jerusalem|Tel_Aviv/i.test(tz)){
+  if(n.startsWith('ar'))return 'ar';
+  if(n.startsWith('ru'))return 'ru';
+  return 'he'}
  if(n.startsWith('he')||n.startsWith('iw'))return 'he';
  for(const k of ['ar','ru','fr'])if(n.startsWith(k))return k;
  return 'en'})();
@@ -504,7 +510,7 @@ const T=(k,v)=>{let s=(L[LG]&&L[LG][k])!==undefined?L[LG][k]:L.en[k];
  if(v)for(const q in v)s=String(s).split('{'+q+'}').join(v[q]);return s};
 function setLang(x){LG=x;try{localStorage.setItem('crowd-lang',x)}catch(e){}
  document.documentElement.lang=x;document.documentElement.dir=T('dir');
- applyI18n();paintTabs();paintAreas();paintList()}
+ applyI18n();setMapLang();paintTabs();paintAreas();paintList()}
 function applyI18n(){
  document.documentElement.lang=LG;document.documentElement.dir=T('dir');
  document.title=T('t');
@@ -580,7 +586,7 @@ function initMap(){
  geo.on('geolocate',e=>{mePos=[e.coords.latitude,e.coords.longitude];
   try{localStorage.setItem('crowd-me',JSON.stringify(mePos))}catch(_){}
   el('maphint').textContent='המיקום שלך אותר — אפשר למיין "הכי קרוב"';paintList()});
- mlMap.on('load',()=>{mlReady=true;paintList();fitAll()});
+ mlMap.on('load',()=>{mlReady=true;setMapLang();paintList();fitAll()});
  let failed=false;
  mlMap.on('error',e=>{if(failed)return;failed=true;
   el('maphint').innerHTML='<b>המפה לא נטענת כאן.</b> התצוגה הזו חוסמת גישה לרשת. פתח את הקובץ בדפדפן (Safari או Chrome), או העלה אותו לאחסון — ואז המפה והאיתור יעבדו.'});
@@ -607,6 +613,16 @@ function fitAll(){
  cs.forEach(c=>b.extend([c[1],c[0]]));
  if(mePos)b.extend([mePos[1],mePos[0]]);
  mlMap.fitBounds(b,{padding:40,maxZoom:14,duration:600});
+}
+
+function setMapLang(){
+ if(!mlMap||!mlReady)return;
+ const tag={he:'name:he',ar:'name:ar',ru:'name:ru',fr:'name:fr',en:'name:latin'}[LG]||'name:latin';
+ let st;try{st=mlMap.getStyle()}catch(e){return}
+ if(!st||!st.layers)return;
+ st.layers.forEach(l=>{
+  if(l.layout&&l.layout['text-field']!==undefined){
+   try{mlMap.setLayoutProperty(l.id,'text-field',['coalesce',['get',tag],['get','name:latin'],['get','name']])}catch(e){}}});
 }
 
 function paintMap(rows){
