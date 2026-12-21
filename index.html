@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="כמה עמוס?">
+<meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFl0lEQVR4nO3cPVYbQRBF4RHHmQMnXgIbIWHRTtgISyAhIMYJ8pEHSdPVVdU/r+8X21LrcKkp0KDTNoifv35/9j4DfD7e3069z9DtAASsr0fgTZ+QiNfVKu70JyFi7GXGnfbAhIwjGWGHPyAhwyoy7IeoB9qIGZUiuwn5ziBkRPFOa3fQGTE//XmNfkgkeXl+DH9MT9SuoKNiJmAdUYHXRl31nyJCJmJ9EXFbwzYH7YmZiNflidsStem3HMSMWp6vv6W74vJrYyZk7NVO65JJHfp76D1ixjWZXRRNaOt0JmSUsk7royl9OKGJGZmsvRz1eDdoYkYLkVGH7dDEDI+ofm4GbZnOxIwIlo5u9Xk1aGJGL96oXSsHMSODp6tvQXMrKGay77V6QjOdkam2r/+CLp3OxIwWSju77Db1rW+gNXPQTGe0ZO3tX9Al6wYxo4eS7s79snJACkFDymlj3cAkSm41ZUJDCkFDSlHQrBsYQUmHD9y7ASWsHJBC0JByGDT7M0Zy1CMTGlIIGlJ+9D6AIsuHp7DSxSLoAJ5P1tz/XwL3IWiHjE+vPz8mYdchaKOMiI+eh7jL8UOhQauYR3neGTGhC4wQFKtIGSb0gRFivjTaeUZD0HeMGs+o5xoBQd8wejSjn68Xgr5illhmOWdLBL0zWySznTcbQV+YNY5Zz52BoL/MHsXs549C0EIxqLwOD4KGlOWDVptqaq/HaumgVb/4qq+rxNJBQw9BQ8qyd9u1uCzfuzMu+/lfnh+XvDNv2aAzlYR0/jcr77sZllw5MiOyTsXMKbriNwsTOognTKZ1nCUnNHQRdICotWHFH+KiLRd09GU9OsLox1ttjVkuaGgjaIesFYHVox5BQwpBQwpBQwpBQwpBQwpBQwpBO2S9abHamyGRCBpSlgt69LeWR39rfnTLBZ0hKkJWDT+ChhRu8A/i+YR9JnOcJSf0SH/2NNKfgylgQicomdZM5RzLBv3057XJRwn0suJ03lZdOaCLoCFl6aBVL8uqr6vE0kFvgl98tddjtXzQ0ELQQlNN5XV4EPSX2WOY/fxRCPrCrFHMeu4MBL0zWxyznTcbQV8xSySznLMlgr5h9FhGP18vBH3HqNGMeq4REDSkEDSkEPSB0S7vo51nNAQNKQQNKQRdYJTL/CjnGBlBQwpBQwpBF+p9ue/9/LMgaEghaEghaINel33WjXIEDSkEbdR6WjKdbQgaUggaUgi6Qqs1gHXDjqAhhaAhhaArZa8DrBt1CBpSCBpSCNohay1g3ahH0JBC0JBC0E7R6wHrhg9BQwpBQwpBB4haE1g3/AgaUgg6iHe6Mp1jEDSkEDSkEHSg2rWBdSMOQUMKQUMKQQezrg+sG7EIGlIIGlIIOkHpGsG6EY+gIYWgIYWgkxytE6wbOQgaUgg60a0pzHTOQ9CQQtCQQtDJ9usF60YugoaUw6Bfnh/bnAQocNQjE7qB85rBupGPoCHl4eP97dT7ECtgOrdRNKHZozGCkg5ZOSCFoCHlYdu2rWSPZu1ATyX9fby/nZjQkELQkPIvaNYOjKp03dhqJjRRoyVrb6wckPJf0KXvGjKl0UJpZ5fdVk9ookam2r6+Bc29HZjJvlfXDs2URgZPV1eDtkxpokYkS0/XOr05oYkarXlj3iJ/bUfU8Ijq527Q1h8QiRo1rN3c6/JwQhM1MkXGvG3bVhzrz1+/P03PzJ8d4Y6awVcyXFPf+mZa45rMLkzrRM2UPmNawxNy6eprmtCedxGZ1mtrEfNmndBnnkl9xsTWFzHErEPUdd9GRNgbcUuJuhLXbgPuG5Gior5E4PPIWCU9q23InXUZUWNN3rs9Q28VJWzUirptOfT30NxLjRqR3aQFyLTGkYwBmD5RCRt7mVfypisCca+r1Trabeclbn09fqb6C9nSBC3UVHKRAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFl0lEQVR4nO3cPVYbQRBF4RHHmQMnXgIbIWHRTtgISyAhIMYJ8pEHSdPVVdU/r+8X21LrcKkp0KDTNoifv35/9j4DfD7e3069z9DtAASsr0fgTZ+QiNfVKu70JyFi7GXGnfbAhIwjGWGHPyAhwyoy7IeoB9qIGZUiuwn5ziBkRPFOa3fQGTE//XmNfkgkeXl+DH9MT9SuoKNiJmAdUYHXRl31nyJCJmJ9EXFbwzYH7YmZiNflidsStem3HMSMWp6vv6W74vJrYyZk7NVO65JJHfp76D1ixjWZXRRNaOt0JmSUsk7royl9OKGJGZmsvRz1eDdoYkYLkVGH7dDEDI+ofm4GbZnOxIwIlo5u9Xk1aGJGL96oXSsHMSODp6tvQXMrKGay77V6QjOdkam2r/+CLp3OxIwWSju77Db1rW+gNXPQTGe0ZO3tX9Al6wYxo4eS7s79snJACkFDymlj3cAkSm41ZUJDCkFDSlHQrBsYQUmHD9y7ASWsHJBC0JByGDT7M0Zy1CMTGlIIGlJ+9D6AIsuHp7DSxSLoAJ5P1tz/XwL3IWiHjE+vPz8mYdchaKOMiI+eh7jL8UOhQauYR3neGTGhC4wQFKtIGSb0gRFivjTaeUZD0HeMGs+o5xoBQd8wejSjn68Xgr5illhmOWdLBL0zWySznTcbQV+YNY5Zz52BoL/MHsXs549C0EIxqLwOD4KGlOWDVptqaq/HaumgVb/4qq+rxNJBQw9BQ8qyd9u1uCzfuzMu+/lfnh+XvDNv2aAzlYR0/jcr77sZllw5MiOyTsXMKbriNwsTOognTKZ1nCUnNHQRdICotWHFH+KiLRd09GU9OsLox1ttjVkuaGgjaIesFYHVox5BQwpBQwpBQwpBQwpBQwpBQwpBO2S9abHamyGRCBpSlgt69LeWR39rfnTLBZ0hKkJWDT+ChhRu8A/i+YR9JnOcJSf0SH/2NNKfgylgQicomdZM5RzLBv3057XJRwn0suJ03lZdOaCLoCFl6aBVL8uqr6vE0kFvgl98tddjtXzQ0ELQQlNN5XV4EPSX2WOY/fxRCPrCrFHMeu4MBL0zWxyznTcbQV8xSySznLMlgr5h9FhGP18vBH3HqNGMeq4REDSkEDSkEPSB0S7vo51nNAQNKQQNKQRdYJTL/CjnGBlBQwpBQwpBF+p9ue/9/LMgaEghaEghaINel33WjXIEDSkEbdR6WjKdbQgaUggaUgi6Qqs1gHXDjqAhhaAhhaArZa8DrBt1CBpSCBpSCNohay1g3ahH0JBC0JBC0E7R6wHrhg9BQwpBQwpBB4haE1g3/AgaUgg6iHe6Mp1jEDSkEDSkEHSg2rWBdSMOQUMKQUMKQQezrg+sG7EIGlIIGlIIOkHpGsG6EY+gIYWgIYWgkxytE6wbOQgaUgg60a0pzHTOQ9CQQtCQQtDJ9usF60YugoaUw6Bfnh/bnAQocNQjE7qB85rBupGPoCHl4eP97dT7ECtgOrdRNKHZozGCkg5ZOSCFoCHlYdu2rWSPZu1ATyX9fby/nZjQkELQkPIvaNYOjKp03dhqJjRRoyVrb6wckPJf0KXvGjKl0UJpZ5fdVk9ookam2r6+Bc29HZjJvlfXDs2URgZPV1eDtkxpokYkS0/XOr05oYkarXlj3iJ/bUfU8Ijq527Q1h8QiRo1rN3c6/JwQhM1MkXGvG3bVhzrz1+/P03PzJ8d4Y6awVcyXFPf+mZa45rMLkzrRM2UPmNawxNy6eprmtCedxGZ1mtrEfNmndBnnkl9xsTWFzHErEPUdd9GRNgbcUuJuhLXbgPuG5Gior5E4PPIWCU9q23InXUZUWNN3rs9Q28VJWzUirptOfT30NxLjRqR3aQFyLTGkYwBmD5RCRt7mVfypisCca+r1Trabeclbn09fqb6C9nSBC3UVHKRAAAAAElFTkSuQmCC">
 <title>כמה עמוס? — גרסה עם מפה אמיתית</title>
 <meta name="claude:search" content="אפליקציית ווב בעברית שמראה כמה עמוס עכשיו בברים, מועדונים, חופים, מסעדות, חניונים ורחובות ואזורי בילוי במרכז הארץ. כל מקום מציג מד עומס באחוזים, סטטוס וגרף שעות אופייניות, ומשתמשים מדווחים על העומס בלחיצה. כל אחד יכול להציע מקום חדש, ובדיקת AI עם חיפוש ברשת מאשרת אוטומטית מקומות אמיתיים ומעריכה את שעות העומס שלהם. עיצוב כהה לנייד בסגנון Waze.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -291,6 +299,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <input class="fld" id="cfg-url" placeholder="קישור מלא-מראש של הטופס" autocomplete="off" spellcheck="false">
     <input class="fld" id="cfg-key" placeholder="קישור הגיליון (משותף לצפייה)" autocomplete="off" spellcheck="false">
     <div class="err" id="cfg-msg"></div>
+    <button class="primary" id="cfg-new" style="background:var(--ok);margin-bottom:10px">⚡ צור שרת אוטומטית (ללא חשבון)</button>
     <button class="primary" id="cfg-save">שמירה ובדיקה</button>
     <button class="close" id="cfg-dl">הורדת config.js</button>
     <button class="close" data-x="1">סגירה</button>
@@ -562,6 +571,29 @@ const API={url:(LOCALCFG&&LOCALCFG.url)||(window.CROWD_API&&window.CROWD_API.url
            key:(LOCALCFG&&LOCALCFG.key)||(window.CROWD_API&&window.CROWD_API.key)||''};
 const gasMode=()=>/script\.google(usercontent)?\.com/.test(API.url);
 const formMode=()=>/docs\.google\.com\/forms\//.test(API.url);
+const blobMode=()=>/jsonblob\.com/.test(API.url);
+// one-tap backend: a public JSON store that needs no account
+async function blobCreate(){
+ const r=await fetch('https://jsonblob.com/api/jsonBlob',{method:'POST',
+  headers:{'Content-Type':'application/json',Accept:'application/json'},body:'[]'});
+ if(!r.ok)throw new Error('create '+r.status);
+ const loc=r.headers.get('Location')||r.headers.get('location')||'';
+ const m=String(loc).match(/jsonBlob\/([A-Za-z0-9-]+)/);
+ if(!m)throw new Error('no-location');
+ return 'https://jsonblob.com/api/jsonBlob/'+m[1];
+}
+async function blobGet(){
+ const r=await fetch(API.url,{cache:'no-store',headers:{Accept:'application/json'}});
+ if(!r.ok)throw new Error('get '+r.status);
+ const j=await r.json();
+ return Array.isArray(j)?j:[];
+}
+async function blobPut(rows){
+ const r=await fetch(API.url,{method:'PUT',
+  headers:{'Content-Type':'application/json',Accept:'application/json'},
+  body:JSON.stringify(rows.slice(-2000))});
+ return r.ok;
+}
 // the prefilled link carries the field ids; markers map each id to its meaning
 function formCfg(){
  try{
@@ -592,12 +624,18 @@ function csvRows(txt){
  if(f||row.length){row.push(f);out.push(row)}
  return out;
 }
-const apiOn=()=>!!(API.url&&(API.key||gasMode()));
+const apiOn=()=>!!(API.url&&(API.key||gasMode()||blobMode()));
 let remote=[],remoteAt=0;
 async function apiLoad(){
  if(!apiOn())return;
  try{
   const since=new Date(Date.now()-30*864e5).toISOString();
+  if(blobMode()){
+   const rows=await blobGet();
+   remote=rows.map(x=>({id:String(x.p||''),kind:String(x.k||''),v:+x.v||0,b:+x.b||0,t:+x.t||0}))
+    .filter(r=>r.id&&Date.now()-r.t<30*864e5);
+   remoteAt=Date.now();paintList();return;
+  }
   if(formMode()){
    const r0=await fetch(csvUrl(API.key),{cache:'no-store'});
    if(!r0.ok)throw 0;
@@ -626,6 +664,12 @@ async function apiLoad(){
 async function apiSend(place,kind,val,val2){
  if(!apiOn())return false;
  try{
+  if(blobMode()){
+   try{const rows=await blobGet();
+    rows.push({p:place,k:kind,v:val,b:val2,t:Date.now()});
+    return await blobPut(rows);
+   }catch(e){return false}
+  }
   if(formMode()){
    const c=formCfg();
    if(!c||!c.map.place||!c.map.kind)return false;
@@ -1084,11 +1128,28 @@ function start(s){if(s&&s.cat)st={...st,...s};
  if(cb)cb.onclick=()=>{el('cfg-url').value=API.url;el('cfg-key').value=API.key;
   el('cfg-msg').textContent='';el('cfgsheet').dataset.open='1'};
  const cfgText=()=>'window.CROWD_API = {\n  url: "'+el('cfg-url').value.trim()+'",\n  key: "'+el('cfg-key').value.trim()+'"\n};\n';
+ const cn=el('cfg-new');
+ if(cn)cn.onclick=async()=>{
+  el('cfg-msg').style.color='var(--dim)';el('cfg-msg').textContent='יוצר שרת…';
+  cn.disabled=true;
+  try{
+   const u=await blobCreate();
+   el('cfg-url').value=u;el('cfg-key').value='';
+   API.url=u;API.key='';
+   try{localStorage.setItem('crowd-cfg',JSON.stringify({url:u,key:''}))}catch(e){}
+   await apiSend('__test','ping',1,1);
+   await apiLoad();
+   el('cfg-msg').style.color='var(--ok)';
+   el('cfg-msg').textContent='השרת נוצר ומחובר — הורד config.js והעלה לאתר';
+  }catch(e){el('cfg-msg').style.color='var(--max)';
+   el('cfg-msg').textContent='יצירת השרת נכשלה — נסה שוב או השתמש בטופס גוגל'}
+  cn.disabled=false;
+ };
  const sv=el('cfg-save');
  if(sv)sv.onclick=async()=>{
   const u=el('cfg-url').value.trim().replace(/\/$/,''),k=el('cfg-key').value.trim();
-  const gas=/script\.google(usercontent)?\.com/.test(u),frm=/docs\.google\.com\/forms\//.test(u);
-  if(!u||(!k&&!gas)){el('cfg-msg').textContent=gas?'צריך כתובת':'צריך את שני הקישורים';return}
+  const gas=/script\.google(usercontent)?\.com/.test(u),frm=/docs\.google\.com\/forms\//.test(u),blb=/jsonblob\.com/.test(u);
+  if(!u||(!k&&!gas&&!blb)){el('cfg-msg').textContent=gas?'צריך כתובת':'צריך את שני הקישורים';return}
   try{localStorage.setItem('crowd-cfg',JSON.stringify({url:u,key:k}))}catch(e){}
   API.url=u;API.key=k;
   el('cfg-msg').style.color='var(--dim)';el('cfg-msg').textContent='בודק…';
@@ -1097,6 +1158,13 @@ function start(s){if(s&&s.cat)st={...st,...s};
    const c=formCfg();
    if(!c||!c.map.place||!c.map.kind){el('cfg-msg').style.color='var(--max)';
     el('cfg-msg').textContent='הקישור של הטופס לא מכיל את הסימונים PLACE ו-KIND';return}}
+  if(/jsonblob\.com/.test(u)){
+   try{const rr=await fetch(u,{cache:'no-store',headers:{Accept:'application/json'}});
+    el('cfg-msg').style.color=rr.ok?'var(--ok)':'var(--max)';
+    el('cfg-msg').textContent=rr.ok?'מחובר — הדיווחים משותפים':'השרת לא נמצא ('+rr.status+')';
+    if(rr.ok)apiLoad();
+   }catch(e){el('cfg-msg').style.color='var(--max)';el('cfg-msg').textContent='אין חיבור לשרת'}
+   return}
   try{const r=frm
     ? await fetch(csvUrl(k),{cache:'no-store'})
     : gas
