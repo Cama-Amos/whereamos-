@@ -138,6 +138,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .adminrow b{color:var(--fg);font-weight:700}
 .adminrow span{color:var(--dim);font-size:12px}
 .adminrow .when{margin-inline-start:auto;white-space:nowrap}
+.okbtn{margin-inline-start:8px;background:var(--ok);color:#04121a;border:0;border-radius:8px;padding:4px 12px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
+.okbtn[disabled]{opacity:.5}
 .adminnone{color:var(--dim);padding:4px 2px}
 .searchrow{position:relative;margin-bottom:10px}
 .searchbox{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:12px 40px 12px 14px;font-size:15px;font-family:inherit}
@@ -1153,6 +1155,34 @@ function level(v){const h=now().getHours();
  return{p:Math.max(1,Math.min(100,Math.round(base*(1-inf)+avg*inf))),src:f[f.length-1].t,w:inf}}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?T('now'):m<60?T('min',{n:m}):T('hr',{n:Math.round(m/60)})}
 function toast(msg){el('toasttxt').textContent=msg;const t=el('toast');t.dataset.show='1';clearTimeout(t._h);t._h=setTimeout(()=>t.dataset.show='0',2600)}
+// forgiving text matching: ignores quotes, niqqud, generic words, and small typos
+const stripW=s=>String(s||'')
+ .replace(/[\u0591-\u05c7]/g,'')
+ .replace(/["'`\u00b4\u05f3\u05f4\u2018\u2019\u201c\u201d]/g,'')
+ .replace(/[-\u2013\u2014_.,()\[\]]/g,' ')
+ .replace(/\s+/g,' ').trim().toLowerCase();
+const STOPW=['בר','ברים','פאב','מועדון','מסעדה','מסעדת','בית','קפה','חוף','רחוב','שדרות','כיכר','מתחם','חניון','טיילת','מדרחוב','שוק',
+ 'the','bar','pub','club','cafe','beach','street'];
+const toksOf=s=>stripW(s).split(' ').filter(w=>w&&STOPW.indexOf(w)<0);
+function lev(a,b){const m=a.length,n=b.length;
+ if(!m)return n;if(!n)return m;
+ let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1);
+ for(let i=1;i<=m;i++){cur[0]=i;
+  for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))}
+  const t=prev;prev=cur;cur=t}
+ return prev[n]}
+function nearW(a,b){
+ if(!a||!b)return false;
+ if(a===b||b.indexOf(a)>=0||a.indexOf(b)>=0)return true;
+ const m=Math.max(a.length,b.length);
+ if(m<3)return false;
+ return lev(a,b)<=(m<=4?1:m<=7?2:3)}
+// every word the person typed has to find a close word in the target
+function softMatch(q,target){
+ const qa=toksOf(q);if(!qa.length)return false;
+ const ta=toksOf(target),flat=stripW(target);
+ return qa.every(w=>flat.indexOf(w)>=0||ta.some(t=>nearW(w,t)))}
+
 // a suggested place is checked against OpenStreetMap, which also gives it real coordinates
 const OSM_KINDS={bar:['bar','pub','biergarten','nightclub'],club:['nightclub','bar','events_venue'],
  rest:['restaurant','fast_food','cafe','food_court'],beach:['beach','beach_resort'],
@@ -1166,16 +1196,24 @@ async function osmCheck(name,area,cat){
  const rows=await r.json();
  if(!Array.isArray(rows)||!rows.length)return null;
  const want=OSM_KINDS[cat]||[];
- const norm=s=>String(s||'').replace(/["'\u05f3\u05f4]/g,'').trim().toLowerCase();
- const n0=norm(name);
  let best=null;
  for(const row of rows){
-  const label=norm(row.name||row.display_name);
-  const nameHit=label.indexOf(n0)>=0||n0.indexOf(norm(row.name))>=0&&norm(row.name).length>2;
+  const label=row.name||row.display_name||'';
+  const nameHit=softMatch(name,label)||softMatch(label,name);
   const typeHit=want.indexOf(row.type)>=0||want.indexOf(row.class)>=0;
   const score=(nameHit?2:0)+(typeHit?1:0);
   if(score>=2&&(!best||score>best.score))best={score,row};
  }
+ if(!best){
+  // second try with the bare name, for places written in short
+  const r2=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=he&q='+
+   encodeURIComponent(name+', Israel'),{headers:{'Accept':'application/json'}});
+  if(r2.ok){const rows2=await r2.json();
+   if(Array.isArray(rows2))for(const row of rows2){
+    if(!softMatch(name,row.name||row.display_name||''))continue;
+    const inArea=stripW(row.display_name||'').indexOf(stripW(area))>=0;
+    if(!inArea)continue;
+    best={score:2,row};break}}}
  if(!best)return null;
  const la=Number(best.row.lat),lo=Number(best.row.lon);
  if(!Number.isFinite(la)||!Number.isFinite(lo))return null;
@@ -1251,6 +1289,28 @@ function paintRecs(){
     <div class="recpct" style="color:var(${closed?'--dim':l.c})">${closed?esc(T('shut')):p+'% · '+esc(l.n)}</div>
     <div class="recwhy">${esc(T('recWhy',{n:why}))}</div></button>`}).join('')+'</div>';
  box.querySelectorAll('.reccard').forEach(b=>b.onclick=()=>openSheet(b.dataset.rid))}
+// the owner vouching for a place: find the best coordinates we can, then publish it
+async function geoLoose(name,area){
+ try{
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=he&q='+
+   encodeURIComponent(name+', '+area+', Israel'),{headers:{'Accept':'application/json'}});
+  if(r.ok){const rows=await r.json();
+   if(Array.isArray(rows)&&rows.length){
+    const la=Number(rows[0].lat),lo=Number(rows[0].lon);
+    if(Number.isFinite(la)&&Number.isFinite(lo)&&la>29.3&&la<33.4&&lo>34.2&&lo<35.9)
+     return{lat:+la.toFixed(5),lng:+lo.toFixed(5),exact:true}}}
+ }catch(e){}
+ const c=CITY[area];
+ return c?{lat:c[0],lng:c[1],exact:false}:null}
+async function approveSug(n,a,c,btn){
+ if(btn){btn.disabled=true;btn.textContent='…'}
+ const g=await geoLoose(n,a);
+ if(!g){if(btn){btn.disabled=false;btn.textContent='אשר'}toast('לא הצלחתי למקם את '+a);return}
+ const ok=await apiSend(n,'place|'+a+'|'+c+'|'+g.lat+'|'+g.lng,0,0);
+ if(!ok){if(btn){btn.disabled=false;btn.textContent='אשר'}toast(T('eSend'));return}
+ toast(g.exact?('אושר: '+n):('אושר: '+n+' (מיקום מקורב)'));
+ setTimeout(()=>{apiLoad();paintAdmin()},900)}
+
 // what the automatic check did with each suggested place
 function paintAdmin(){
  const box=el('adminlist');if(!box)return;
@@ -1265,17 +1325,22 @@ function paintAdmin(){
  }
  const byTime=(x,y)=>y.t-x.t;
  ok.sort(byTime);no.sort(byTime);
- const rows=a=>a.length
+ const okIds={};ok.forEach(r=>okIds[r.n+'|'+r.a]=1);
+ const rows=(a,act)=>a.length
   ? a.slice(0,25).map(r=>`<div class="adminrow"><b>${esc(r.n)}</b><span>${esc(r.a)}${r.c?' · '+esc(CN(r.c)):''}</span>`+
-    `<span class="when">${r.t?esc(ago(r.t)):''}</span></div>`).join('')
+    `<span class="when">${r.t?esc(ago(r.t)):''}</span>`+
+    (act&&!okIds[r.n+'|'+r.a]?`<button class="okbtn" data-n="${esc(r.n)}" data-a="${esc(r.a)}" data-c="${esc(r.c||'rest')}">אשר</button>`:'')+
+    `</div>`).join('')
   : `<div class="adminnone">אין עדיין</div>`;
- box.innerHTML='<div class="adminhead">\u2705 אושרו אוטומטית ('+ok.length+')</div>'+rows(ok)+
-  '<div class="adminhead">\u274C לא אומתו — ממתינים לך ('+no.length+')</div>'+rows(no);
+ box.innerHTML='<div class="adminhead">\u2705 אושרו אוטומטית ('+ok.length+')</div>'+rows(ok,false)+
+  '<div class="adminhead">\u274C לא אומתו — ממתינים לך ('+no.length+')</div>'+rows(no,true);
+ box.querySelectorAll('.okbtn').forEach(b=>b.onclick=()=>
+  approveSug(b.dataset.n,b.dataset.a,b.dataset.c,b));
 }
 function paintList(){
  const qn=st.q.trim().toLowerCase();
  let rows=all().filter(v=>qn
-  ?((v.n+' '+v.a).toLowerCase().indexOf(qn)>=0)
+  ?(stripW(v.n+' '+v.a).indexOf(stripW(qn))>=0||softMatch(qn,v.n+' '+v.a))
   :((st.cat==='all'||v.c===st.cat)&&(st.area==='all'||v.a===st.area)&&(!st.fav||isFav(v.id)))).map(v=>({v,...level(v)}));
  const near=(v)=>{const c=xy(v);return mePos&&c?dist(mePos,c):1e9};
  rows.sort((a,b)=>(a.closed?1:0)-(b.closed?1:0)||(a.closed&&b.closed?(tillOpen(a.v)||0)-(tillOpen(b.v)||0):0)||(isPromo(b.v)?1:0)-(isPromo(a.v)?1:0)||(myAge?(fitsMe(b.v)?1:0)-(fitsMe(a.v)?1:0):0)||(st.sort==='near'?near(a.v)-near(b.v):st.sort?a.p-b.p:a.v.n.localeCompare(b.v.n,'he')));
