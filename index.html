@@ -1305,7 +1305,7 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
    else if(ab)ab.href='mailto:'+ADMAIL+'?subject='+encodeURIComponent(T('advT')+' — '+v.n+', '+v.a);
    const pt=el('pricesub');if(pt)pt.textContent=T('priceFor',{n:v.n});
    const av=el('advviews'),n7=views7(v.id);
-   if(av){av.style.display=n7>0?'block':'none';if(n7>0)av.textContent=T('viewPitch',{n:n7,p:v.n})}
+   if(av){av.style.display=n7>=10?'block':'none';if(n7>=10)av.textContent=T('viewPitch',{n:n7,p:v.n})}
    el('advsheet').dataset.open='1';markBack()}}
  el('dname').textContent=v.n;
  el('dsub').textContent=v.a+' · '+CN(v.c)+' · '+openTxt(v);
@@ -1355,8 +1355,10 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
   if(br)bl.textContent=T('bizSays',{s:lvl(br.v).n,n:br.v,a:ago(br.t)})+(br.note?' — '+br.note:'')}
  const rt=el('reptit');if(rt&&ownsBiz(id))rt.textContent=T('bizAsk');
  const vw=el('viewline'),n7=views7(id);
- if(vw){vw.style.display=n7>0?'block':'none';
-  if(n7>0)vw.textContent=T('views7',{n:n7})}
+ // shown only once the count means something, never as a lonely '3 views'
+ const MINV=10;
+ if(vw){vw.style.display=n7>=MINV?'block':'none';
+  if(n7>=MINV)vw.textContent=T('views7',{n:n7})}
  const bn=el('biznote');
  if(bn){bn.style.display=ownsBiz(id)?'block':'none';bn.value='';bn.placeholder=T('bizNotePH')}
  el('rbtns').innerHTML=REP.map(r=>`<button class="rb" data-v="${r.v}">${esc(T(r.k))} ${r.e}</button>`).join('');
