@@ -410,10 +410,10 @@ const DAY={
 const dayf=(c,d)=>(DAY[c]||[1,1,1,1,1,1,1])[d]??1;
 const BASE=[
 {n:'קפה מגדלור',c:'cafe',a:'תל אביב',ag:[20,60],p:'cafe',k:96,o:[7,21],h:[1,1,1,1,1,1,8,35,62,72,70,65,62,60,62,70,82,95,100,78,35,8,2,1]},
-{n:'לולו',c:'cafe',a:'רמת השרון',ag:[18,45],p:'cafe',k:97,o:[8,23]},
+{n:'לולו',c:'cafe',a:'רמת השרון',ag:[18,45],p:'cafe',k:97,o:[8,23],mx:95,h:[2,1,1,1,1,1,8,25,42,55,66,80,92,100,96,86,74,66,64,70,76,70,45,12]},
 {n:'גרנד קפה טורקיז',c:'cafe',a:'תל אביב',ag:[25,60],p:'cafe',k:97,o:[9,23]},
 {n:'גרנד קפה גלילות',c:'cafe',a:'רמת השרון',ag:[25,60],p:'cafe',k:95,o:[10,23]},
-{n:'גרנד קפה ירושלים',c:'cafe',a:'ירושלים',ag:[25,60],p:'cafe',k:93,o:[8,22]},
+{n:'גרנד קפה ירושלים',c:'cafe',a:'ירושלים',ag:[25,60],p:'cafe',k:93,o:[8,22],cd:[6]},
 {n:'קפה אירופה',c:'cafe',a:'תל אביב',ag:[28,60],p:'allday',k:95,o:[17,24]},
  {n:'ים בר',c:'bar',a:'הרצליה',ag:[25,45],p:'daybar',k:95,o:[9,2]},
  {n:'רוטשילד',c:'street',a:'תל אביב',ag:[22,35],p:'nightst',k:95},{n:'נחלת בנימין',c:'street',a:'תל אביב',ag:[22,35],p:'nightst',k:111,h:[85,60,35,15,6,4,5,8,14,20,26,32,38,40,38,38,42,50,58,66,76,86,95,100]},
@@ -554,7 +554,7 @@ function tillOpen(v){const o=hoursOf(v);if(!o)return null;
  const d=now(),mins=d.getHours()*60+d.getMinutes(),st=o[0]*60;
  let dd=st-mins;if(dd<0)dd+=1440;return dd}
 const SOON=90; // minutes ahead that still counts as "opening soon"
-function isOpen(v,h){const o=hoursOf(v);if(!o)return true;const[a,b]=o,hh=(h+24)%24;return a<b?(hh>=a&&hh<b):(hh>=a||hh<b)}
+function isOpen(v,h,d){const hh=(h+24)%24;if(v.cd){const wd=d===undefined?now().getDay():d,nd=hh<5?(wd+6)%7:wd;if(v.cd.indexOf(nd)>=0)return false}const o=hoursOf(v);if(!o)return true;const[a,b]=o;return a<b?(hh>=a&&hh<b):(hh>=a||hh<b)}
 const hhmm=x=>String(x%24).padStart(2,'0')+':00';
 function openTxt(v){const o=hoursOf(v);return o?T('opens').replace(/[-–]\s*$/,'')+' \u2066'+hhmm(o[0])+'–'+hhmm(o[1])+'\u2069':''}
 const CO={
@@ -1165,11 +1165,11 @@ function shared(){const out=[],seen={};
 const lvl=p=>{const x=LVL.find(l=>p<l.m);return{...x,n:T(x.k)}};
 const now=()=>new Date();
 function typical(v,h,d){
- const wd=d===undefined?now().getDay():d,hh=(h+24)%24,nd=hh<5?(wd+6)%7:wd;
+ const wd=d===undefined?now().getDay():d,hh=(h+24)%24,nd=hh<5?(wd+6)%7:wd;if(v.cd&&v.cd.indexOf(nd)>=0)return 0;
  const f=dayf(v.p||v.c,nd),k=(typeof v.k==='number'?v.k:80)/100;
  const p=Array.isArray(v.h)&&v.h.length===24?v.h:(PAT[v.p]||PAT[v.c]||PAT.rest);
  // an estimate never claims 'packed': that word is kept for real reports
- return Math.max(1,Math.min(EST_MAX,Math.round(p[hh]*f*k*.9)))}
+ return Math.max(1,Math.min(v.mx||EST_MAX,Math.round(p[hh]*f*k*.9)))}
 // how long a report stays relevant, in minutes — a club turns over faster than a beach
 const WIN={club:60,bar:75,nightst:75,street:90,market:90,shop:90,rest:90,beach:180,park:120};
 const winOf=v=>(WIN[v.p]||WIN[v.c]||90);
@@ -1561,12 +1561,12 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  el('dsub').textContent=v.a+' · '+CN(v.c)+' · '+openTxt(v);
  el('dpct').textContent=p+'%';el('dpct').style.color=`var(${l.c})`;
  el('dstatus').textContent=l.n;el('dstatus').style.color=`var(${l.c})`;
- el('dmeta').textContent=isOpen(v,h)?(src?T('rep')+' '+ago(src):T('est')):(T('shut')+' · '+T('opens')+hhmm(hoursOf(v)[0]));
+ el('dmeta').textContent=isOpen(v,h,day)?(src?T('rep')+' '+ago(src):T('est')):(T('shut')+' · '+T('opens')+hhmm(hoursOf(v)[0]));
  let day=now().getDay(),pick=h;
  const HRS=Array.from({length:18},(_,i)=>(i+6)%24);
  // the big meter follows whatever hour you tap, and says NOW when it is showing this moment
  const readout=()=>{const isNow=pick===h&&day===now().getDay();
-  const sh=!isOpen(v,pick);
+  const sh=!isOpen(v,pick,day);
   const live=level(v);
   const t=sh?0:(isNow?live.p:typical(v,pick,day)),l=lvl(t);
   el('read').innerHTML=(sh?`<b style="color:var(--dim)">${esc(T('shut'))}</b>`:`<b style="color:var(${l.c})">${t}%</b><span style="color:var(${l.c})">${l.n}</span>`)+
@@ -1586,9 +1586,9 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
    return `<button class="day" data-d="${i}" aria-pressed="${i===day}" aria-label="${esc(d)}">${esc(LG==='he'?(d[0]==='ש'?d.slice(0,2):d[0]):d.slice(0,2))}<i style="background:var(${lvl(pk).c})"></i></button>`}).join('');
   el('days').querySelectorAll('.day').forEach(b=>b.onclick=()=>{
    day=+b.dataset.d;
-   pick=day===now().getDay()&&isOpen(v,h)?h:HRS.reduce((a,x)=>(isOpen(v,x)?typical(v,x,day):-1)>(isOpen(v,a)?typical(v,a,day):-1)?x:a,HRS[0]);
+   pick=day===now().getDay()&&isOpen(v,h,day)?h:HRS.reduce((a,x)=>(isOpen(v,x,day)?typical(v,x,day):-1)>(isOpen(v,a,day)?typical(v,a,day):-1)?x:a,HRS[0]);
    drawChart()});
-  el('chart').innerHTML=HRS.map(hh=>{const sh=!isOpen(v,hh),t=sh?0:typical(v,hh,day);
+  el('chart').innerHTML=HRS.map(hh=>{const sh=!isOpen(v,hh,day),t=sh?0:typical(v,hh,day);
    return `<button class="hcol" data-h="${hh}" data-now="${hh===h&&day===now().getDay()?1:0}" aria-label="${String(hh).padStart(2,'0')}:00 — ${sh?'סגור':t+'%'}"><div class="hbar" style="height:${sh?4:t}%;background:var(${sh?'--line':lvl(t).c})"></div><div class="hlab">${hh%3===0?hh:''}</div></button>`}).join('');
   el('chart').querySelectorAll('.hcol').forEach(c=>c.onclick=()=>{pick=+c.dataset.h;readout()});
   readout()};
