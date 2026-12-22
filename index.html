@@ -1100,8 +1100,19 @@ function level(v){const h=now().getHours();
  return{p:Math.max(1,Math.min(100,Math.round(base*(1-inf)+avg*inf))),src:f[f.length-1].t,w:inf}}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?T('now'):m<60?T('min',{n:m}):T('hr',{n:Math.round(m/60)})}
 function toast(msg){el('toasttxt').textContent=msg;const t=el('toast');t.dataset.show='1';clearTimeout(t._h);t._h=setTimeout(()=>t.dataset.show='0',2600)}
-function open_(id){el(id).dataset.open='1'}
-function closeAll(){document.querySelectorAll('.sheet').forEach(s=>s.dataset.open='0')}
+// the phone's back button closes an open sheet instead of leaving the app
+let backMark=false;
+const anySheet=()=>!!document.querySelector('.sheet[data-open="1"]');
+function markBack(){if(backMark)return;
+ try{history.pushState({crowdSheet:1},'')}catch(e){return}
+ backMark=true}
+function open_(id){el(id).dataset.open='1';markBack()}
+function closeAll(fromBack){
+ const was=anySheet();
+ document.querySelectorAll('.sheet').forEach(s=>s.dataset.open='0');
+ if(backMark&&!fromBack){backMark=false;if(was)try{history.back()}catch(e){}}
+ else if(fromBack)backMark=false}
+addEventListener('popstate',()=>{backMark=false;if(anySheet())closeAll(true)});
 
 function paintTabs(){el('tabs').innerHTML=CATS.map(c=>`<button class="tab" data-c="${c.id}" aria-pressed="${c.id===st.cat}">${esc(CATN(c.id))}</button>`).join('')}
 function paintAreas(){const as=[...new Set(all().map(v=>v.a))].sort((a,b)=>a.localeCompare(b,'he'));
@@ -1259,7 +1270,7 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
    if(ab&&pay)ab.href=pay+(pay.indexOf('?')<0?'?':'&')+'ref='+tag;
    else if(ab)ab.href='mailto:'+ADMAIL+'?subject='+encodeURIComponent(T('advT')+' — '+v.n+', '+v.a);
    const pt=el('pricesub');if(pt)pt.textContent=T('priceFor',{n:v.n});
-   el('advsheet').dataset.open='1'}}
+   el('advsheet').dataset.open='1';markBack()}}
  el('dname').textContent=v.n;
  el('dsub').textContent=v.a+' · '+CN(v.c)+' · '+openTxt(v);
  el('dpct').textContent=p+'%';el('dpct').style.color=`var(${l.c})`;
@@ -1420,11 +1431,11 @@ function start(s){if(s&&s.cat)st={...st,...s};
   const sk=el('ageskip');
   if(sk)sk.onclick=()=>{try{localStorage.setItem('crowd-ageskip','1')}catch(e){}
    closeAll();paintList()};
-  el('agesheet').dataset.open='1'};
+  el('agesheet').dataset.open='1';markBack()};
  let skipped=false;try{skipped=localStorage.getItem('crowd-ageskip')==='1'}catch(e){}
  if(!myAge&&!skipped)setTimeout(askAge,400);
  const ab=el('agebadge');if(ab)ab.onclick=askAge;
- const ao=el('advopen');if(ao)ao.onclick=()=>el('advsheet').dataset.open='1';
+ const ao=el('advopen');if(ao)ao.onclick=()=>{el('advsheet').dataset.open='1';markBack()};
  try{const hb=(location.hash||'')+(location.search||'');
   const mb=hb.match(/crowd-biz=([A-Za-z0-9_-]+)/);
   if(mb){let L=[];try{L=JSON.parse(localStorage.getItem('crowd-biz')||'[]')}catch(e){}
@@ -1440,7 +1451,7 @@ function start(s){if(s&&s.cat)st={...st,...s};
  const cb=el('cfgbadge');
  if(cb&&!ADMIN)cb.style.display='none';
  if(cb&&ADMIN)cb.onclick=()=>{el('cfg-url').value=API.url;el('cfg-key').value=API.key;
-  el('cfg-msg').textContent='';el('cfgsheet').dataset.open='1'};
+  el('cfg-msg').textContent='';el('cfgsheet').dataset.open='1';markBack()};
  const cfgText=()=>'window.CROWD_API = {\n  url: "'+el('cfg-url').value.trim()+'",\n  key: "'+el('cfg-key').value.trim()+'"\n};\n';
  const cn=el('cfg-new');
  if(cn)cn.onclick=async()=>{
