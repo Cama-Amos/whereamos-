@@ -1348,7 +1348,7 @@ function paintAdmin(){
  ok.sort(byTime);no.sort(byTime);
  const okIds={};ok.forEach(r=>okIds[r.n+'|'+r.a]=1);
  const rows=(a,act)=>a.length
-  ? a.slice(0,25).map(r=>`<div class="adminrow"><b>${esc(r.n)}</b><span>${esc(r.a)}${r.c?' · '+esc(CN(r.c)):''}</span>`+
+  ? a.slice(0,25).map(r=>`<div class="adminrow"><b>${esc(r.n)}</b><span>${esc(r.a)}${r.c?' · '+esc(CN(r.c)):''}${r.ad?' · '+esc(r.ad):''}</span>`+
     `<span class="when">${r.t?esc(ago(r.t)):''}</span>`+
     (act&&!okIds[r.n+'|'+r.a]?`<button class="okbtn" data-n="${esc(r.n)}" data-a="${esc(r.a)}" data-c="${esc(r.c||'rest')}" data-ad="${esc(r.ad||'')}">אשר</button>`:'')+
     `</div>`).join('')
