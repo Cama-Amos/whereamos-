@@ -1262,7 +1262,10 @@ function paintMap(rows){
 function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  const {p,src}=level(v),l=lvl(p),h=now().getHours();
  const ob=el('ownbtn');
- if(ob&&ADMIN){ob.style.display='block';
+ // only a place with an actual owner can be promoted: a street, a beach or a car park has none
+ const sellable=['bar','club','rest'].indexOf(v.c)>=0;
+ if(ob&&!sellable){ob.style.display='none'}
+ else if(ob&&ADMIN){ob.style.display='block';
   ob.textContent='\u{1F4CB} '+T('ownLink',{n:v.n});
   ob.onclick=()=>{const u=location.origin+location.pathname+'#crowd-biz='+v.id;
    const done=()=>toast(T('ownCopied'));
