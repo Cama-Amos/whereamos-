@@ -1561,8 +1561,8 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  el('dsub').textContent=v.a+' · '+CN(v.c)+' · '+openTxt(v);
  el('dpct').textContent=p+'%';el('dpct').style.color=`var(${l.c})`;
  el('dstatus').textContent=l.n;el('dstatus').style.color=`var(${l.c})`;
- el('dmeta').textContent=isOpen(v,h,day)?(src?T('rep')+' '+ago(src):T('est')):(T('shut')+' · '+T('opens')+hhmm(hoursOf(v)[0]));
  let day=now().getDay(),pick=h;
+ el('dmeta').textContent=isOpen(v,h,day)?(src?T('rep')+' '+ago(src):T('est')):(T('shut')+(hoursOf(v)?' · '+T('opens')+hhmm(hoursOf(v)[0]):''));
  const HRS=Array.from({length:18},(_,i)=>(i+6)%24);
  // the big meter follows whatever hour you tap, and says NOW when it is showing this moment
  const readout=()=>{const isNow=pick===h&&day===now().getDay();
