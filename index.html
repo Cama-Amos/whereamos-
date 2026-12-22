@@ -383,6 +383,7 @@ const CN=i=>CATN(i);
 const PAT={
  bar:[90,72,45,22,8,3,2,3,5,7,9,11,14,16,17,18,22,32,45,58,74,88,99,100],
  club:[95,92,80,55,30,12,4,2,1,1,1,1,2,2,3,4,6,8,12,20,35,55,75,90],
+ daybar:[18,8,4,2,1,1,2,4,8,14,22,34,48,60,70,78,88,96,100,92,78,62,46,30],
  street:[25,14,8,4,3,3,8,18,30,40,48,54,56,54,52,54,60,70,80,88,86,74,56,40],
  market:[1,1,1,1,2,8,25,45,70,88,96,98,92,80,64,48,36,22,11,5,3,2,1,1],
  nightst:[88,72,50,25,8,4,5,10,18,26,32,36,40,42,40,42,46,54,66,78,88,96,100,98],
@@ -394,6 +395,7 @@ const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שיש
 const DAY={
  bar:[.55,.5,.55,.7,1,1.15,.85],
  club:[.4,.3,.35,.55,1,1.2,.7],
+ daybar:[.85,.6,.6,.7,.9,1.2,1.15],
  street:[.7,.65,.7,.8,1.05,1.15,.9],
  market:[.85,.85,1,.9,1,1.15,.15],
  nightst:[.5,.4,.45,.6,1,1.2,.8],
@@ -403,6 +405,7 @@ const DAY={
  park:[1,1.05,1.05,1.05,1.1,.85,.5]};
 const dayf=(c,d)=>(DAY[c]||[1,1,1,1,1,1,1])[d]??1;
 const BASE=[
+ {n:'ים בר',c:'bar',a:'הרצליה',ag:[25,45],p:'daybar',k:95},
  {n:'רוטשילד',c:'street',a:'תל אביב',ag:[22,35],p:'nightst',k:95},{n:'נחלת בנימין',c:'street',a:'תל אביב',ag:[22,35],p:'nightst',k:111,h:[85,60,35,15,6,4,5,8,14,20,26,32,38,40,38,38,42,50,58,66,76,86,95,100]},
  {n:'דיזנגוף',c:'street',a:'תל אביב',p:'shop',k:75,ag:[22,35]},{n:'אלנבי',c:'street',a:'תל אביב',p:'shop',k:80,ag:[20,32]},
  {n:'לילינבלום',c:'street',a:'תל אביב',ag:[23,35],p:'nightst',k:85},{n:'פלורנטין',c:'street',a:'תל אביב',ag:[20,30],p:'nightst',k:80},
@@ -534,7 +537,7 @@ const BASE=[
 // 'packed' is reserved for genuinely packed: a busy-but-fine place stays 'busy'
 const LVL=[{m:30,k:'l0',c:'--ok'},{m:58,k:'l1',c:'--mid'},{m:84,k:'l2',c:'--hot'},{m:101,k:'l3',c:'--max'}];
 const REP=[{v:12,e:'😌',k:'l0'},{v:40,e:'🙂',k:'l1'},{v:68,e:'😅',k:'l2'},{v:92,e:'🥵',k:'l3'}];
-const OPEN={club:[23,5],bar:[18,3],rest:[12,24],beach:[6,20],market:[8,19],shop:[10,22],street:null,park:null};
+const OPEN={club:[23,5],bar:[18,3],daybar:[9,2],rest:[12,24],beach:[6,20],market:[8,19],shop:[10,22],street:null,park:null};
 const hoursOf=v=>v.o!==undefined?v.o:(OPEN[v.p]!==undefined?OPEN[v.p]:(OPEN[v.c]!==undefined?OPEN[v.c]:null));
 function tillOpen(v){const o=hoursOf(v);if(!o)return null;
  const d=now(),mins=d.getHours()*60+d.getMinutes(),st=o[0]*60;
@@ -544,6 +547,7 @@ function isOpen(v,h){const o=hoursOf(v);if(!o)return true;const[a,b]=o,hh=(h+24)
 const hhmm=x=>String(x%24).padStart(2,'0')+':00';
 function openTxt(v){const o=hoursOf(v);return o?T('opens').replace(/[-–]\s*$/,'')+' \u2066'+hhmm(o[0])+'–'+hhmm(o[1])+'\u2069':''}
 const CO={
+'ים בר|הרצליה':[32.167988,34.79933],
 'פסאז׳|תל אביב':[32.0662971,34.7716161],
 'מייקס פלייס הרצליה|הרצליה':[32.1613383,34.8085714],
 'אלי׳ס פאב|חיפה':[32.8195048,34.9972465],
