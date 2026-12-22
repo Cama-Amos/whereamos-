@@ -191,6 +191,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .pick{width:100%;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700;margin-bottom:8px;text-align:center}
 .soon{font-size:9px;font-weight:700;color:#0a5f52;background:var(--ok);border-radius:99px;padding:1px 6px}
 .promo{font-size:9px;font-weight:700;color:#8a6500;background:var(--mid);border-radius:99px;padding:1px 6px}
+.termsep{height:1px;background:var(--line);margin:18px 0 14px}
 .rectit{font-size:14px;font-weight:700;margin:4px 2px 8px;color:var(--fg)}
 .recrow{display:flex;gap:9px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}
 .recrow::-webkit-scrollbar{display:none}
@@ -300,13 +301,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <div class="panel">
     <div class="grab"></div>
     <div class="dname" id="advtit"></div>
-    <div class="dsub" id="advtxt" style="line-height:1.7;margin-top:10px"></div>
     <div class="pricebox"><div class="pricebig" id="pricebig"></div><div class="dsub" id="pricesub"></div></div>
-    <div class="terms" id="advterms"></div>
-    <div class="dsub" id="advnote" style="margin-top:12px"></div>
-    <div style="height:16px"></div>
+    <div style="height:14px"></div>
     <a class="primary" id="advbtn" style="display:block;text-align:center;text-decoration:none" href="#"></a>
     <div class="dsub" id="advmail" style="text-align:center;margin-top:8px"></div>
+    <div class="termsep"></div>
+    <div class="dsub" id="advtxt" style="line-height:1.7"></div>
+    <div class="terms" id="advterms"></div>
+    <div class="dsub" id="advnote" style="margin-top:12px"></div>
     <button class="close" data-x="1" id="advclose"></button>
   </div>
 </div>
