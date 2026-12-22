@@ -132,6 +132,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .status{font-weight:700}
 .meta{color:var(--dim);margin-inline-start:auto}
 .pct{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
+.adminlist{margin-top:10px;font-size:13px;line-height:1.6}
+.adminhead{font-weight:700;color:var(--fg);margin:12px 0 6px}
+.adminrow{display:flex;gap:8px;align-items:baseline;padding:6px 9px;border-radius:8px;background:var(--card2);margin-bottom:5px}
+.adminrow b{color:var(--fg);font-weight:700}
+.adminrow span{color:var(--dim);font-size:12px}
+.adminrow .when{margin-inline-start:auto;white-space:nowrap}
+.adminnone{color:var(--dim);padding:4px 2px}
 .searchrow{position:relative;margin-bottom:10px}
 .searchbox{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:12px 40px 12px 14px;font-size:15px;font-family:inherit}
 .searchbox::placeholder{color:var(--dim)}
@@ -349,6 +356,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <button class="primary" id="cfg-new" style="background:var(--ok);margin-bottom:10px">⚡ צור שרת אוטומטית (ללא חשבון)</button>
     <button class="primary" id="cfg-save">שמירה ובדיקה</button>
     <button class="close" id="cfg-dl">הורדת config.js</button>
+    <div class="termsep"></div>
+    <div class="dname" style="font-size:16px">הצעות מקומות</div>
+    <div class="adminlist" id="adminlist"></div>
     <button class="close" data-x="1">סגירה</button>
   </div>
 </div>
@@ -1241,6 +1251,27 @@ function paintRecs(){
     <div class="recpct" style="color:var(${closed?'--dim':l.c})">${closed?esc(T('shut')):p+'% · '+esc(l.n)}</div>
     <div class="recwhy">${esc(T('recWhy',{n:why}))}</div></button>`}).join('')+'</div>';
  box.querySelectorAll('.reccard').forEach(b=>b.onclick=()=>openSheet(b.dataset.rid))}
+// what the automatic check did with each suggested place
+function paintAdmin(){
+ const box=el('adminlist');if(!box)return;
+ const ok=[],no=[];
+ for(const r of remote){
+  const k=String(r.kind||'');
+  if(k!=='place'&&k!=='add')continue;
+  const p=String(r.note||'').split('|');
+  const row={n:String(r.id||''),a:p[0]||'',c:p[1]||'',t:r.t||0};
+  if(!row.n)continue;
+  (k==='place'?ok:no).push(row);
+ }
+ const byTime=(x,y)=>y.t-x.t;
+ ok.sort(byTime);no.sort(byTime);
+ const rows=a=>a.length
+  ? a.slice(0,25).map(r=>`<div class="adminrow"><b>${esc(r.n)}</b><span>${esc(r.a)}${r.c?' · '+esc(CN(r.c)):''}</span>`+
+    `<span class="when">${r.t?esc(ago(r.t)):''}</span></div>`).join('')
+  : `<div class="adminnone">אין עדיין</div>`;
+ box.innerHTML='<div class="adminhead">\u2705 אושרו אוטומטית ('+ok.length+')</div>'+rows(ok)+
+  '<div class="adminhead">\u274C לא אומתו — ממתינים לך ('+no.length+')</div>'+rows(no);
+}
 function paintList(){
  const qn=st.q.trim().toLowerCase();
  let rows=all().filter(v=>qn
@@ -1587,7 +1618,7 @@ function start(s){if(s&&s.cat)st={...st,...s};
  const cb=el('cfgbadge');
  if(cb&&!ADMIN)cb.style.display='none';
  if(cb&&ADMIN)cb.onclick=()=>{el('cfg-url').value=API.url;el('cfg-key').value=API.key;
-  el('cfg-msg').textContent='';el('cfgsheet').dataset.open='1';markBack()};
+  el('cfg-msg').textContent='';paintAdmin();el('cfgsheet').dataset.open='1';markBack()};
  const cfgText=()=>'window.CROWD_API = {\n  url: "'+el('cfg-url').value.trim()+'",\n  key: "'+el('cfg-key').value.trim()+'"\n};\n';
  const cn=el('cfg-new');
  if(cn)cn.onclick=async()=>{
