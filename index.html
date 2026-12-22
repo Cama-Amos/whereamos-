@@ -1339,9 +1339,8 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
   if(br)bl.textContent=T('bizSays',{s:lvl(br.v).n,n:br.v,a:ago(br.t)})+(br.note?' — '+br.note:'')}
  const rt=el('reptit');if(rt&&ownsBiz(id))rt.textContent=T('bizAsk');
  const vw=el('viewline'),n7=views7(id);
- if(vw){const mine=ownsBiz(id)||ADMIN;
-  vw.style.display=(mine&&n7>0)?'block':'none';
-  if(mine&&n7>0)vw.textContent=T('views7',{n:n7})}
+ if(vw){vw.style.display=n7>0?'block':'none';
+  if(n7>0)vw.textContent=T('views7',{n:n7})}
  const bn=el('biznote');
  if(bn){bn.style.display=ownsBiz(id)?'block':'none';bn.value='';bn.placeholder=T('bizNotePH')}
  el('rbtns').innerHTML=REP.map(r=>`<button class="rb" data-v="${r.v}">${esc(T(r.k))} ${r.e}</button>`).join('');
