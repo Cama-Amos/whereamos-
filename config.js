@@ -7,3 +7,8 @@ window.CROWD_API = {
 // (Grow / PayPlus / Tranzila / Stripe) וכפתור "מעבר לתשלום" יתחיל לעבוד.
 // כל עוד הוא ריק — הכפתור שולח פנייה במייל במקום.
 window.CROWD_PAY = { url: "" };
+
+// מפתח Google Places — לבדיקת מקומות חדשים.
+// חובה להגביל אותו ב-Google Cloud לכתובת האתר בלבד (HTTP referrer).
+// כל עוד הוא ריק, הבדיקה נעשית מול OpenStreetMap בלבד.
+window.CROWD_GOOGLE = { key: "" };

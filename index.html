@@ -1188,6 +1188,28 @@ function softMatch(q,target){
  const ta=toksOf(target),flat=stripW(target);
  return qa.every(w=>flat.indexOf(w)>=0||ta.some(t=>nearW(w,t)))}
 
+// Google knows small venues far better than OpenStreetMap, when a key is configured
+async function googleCheck(name,area,cat){
+ const k=(window.CROWD_GOOGLE&&window.CROWD_GOOGLE.key)||'';
+ if(!k)return null;
+ const r=await fetch('https://places.googleapis.com/v1/places:searchText',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','X-Goog-Api-Key':k,
+   'X-Goog-FieldMask':'places.displayName,places.location,places.types,places.formattedAddress'},
+  body:JSON.stringify({textQuery:name+' '+area,languageCode:'he',regionCode:'IL',maxResultCount:5})});
+ if(!r.ok)throw new Error('g'+r.status);
+ const j=await r.json();
+ const rows=(j&&j.places)||[];
+ for(const row of rows){
+  const label=(row.displayName&&row.displayName.text)||'';
+  if(!softMatch(name,label)&&!softMatch(label,name))continue;
+  const la=row.location&&Number(row.location.latitude),lo=row.location&&Number(row.location.longitude);
+  if(!Number.isFinite(la)||!Number.isFinite(lo))continue;
+  if(la<29.3||la>33.4||lo<34.2||lo>35.9)continue;
+  return{lat:+la.toFixed(5),lng:+lo.toFixed(5),src:'google'};
+ }
+ return null}
+
 // a suggested place is checked against OpenStreetMap, which also gives it real coordinates
 const OSM_KINDS={bar:['bar','pub','biergarten','nightclub'],club:['nightclub','bar','events_venue'],
  rest:['restaurant','fast_food','cafe','food_court'],beach:['beach','beach_resort'],
@@ -1302,6 +1324,7 @@ function paintRecs(){
  box.querySelectorAll('.reccard').forEach(b=>b.onclick=()=>openSheet(b.dataset.rid))}
 // the owner vouching for a place: find the best coordinates we can, then publish it
 async function geoLoose(name,area){
+ try{const g=await googleCheck(name,area,'rest');if(g)return{lat:g.lat,lng:g.lng,exact:true}}catch(e){}
  try{
   const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=he&q='+
    encodeURIComponent(name+', '+area+', Israel'),{headers:{'Accept':'application/json'}});
@@ -1614,7 +1637,9 @@ el('f-send').onclick=async()=>{
   let hit=null,failed=false;
   const addr=(el('f-addr')&&el('f-addr').value.trim())||'';
   if(herePt)hit=herePt;
-  else{try{hit=await osmCheck(n,a,c,addr)}catch(e){failed=true}}
+  else{
+   try{hit=await googleCheck(n,a,c)}catch(e){}
+   if(!hit){try{hit=await osmCheck(n,a,c,addr)}catch(e){failed=true}}}
   if(hit){
    const ok=await apiSend(n,'place|'+a+'|'+c+'|'+hit.lat+'|'+hit.lng,0,0);
    busy=false;el('f-send').disabled=false;el('f-prog').textContent='';
