@@ -140,6 +140,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .adminrow b{color:var(--fg);font-weight:700}
 .adminrow span{color:var(--dim);font-size:12px}
 .adminrow .when{margin-inline-start:auto;white-space:nowrap}
+.rmbtn{display:none;width:100%;margin-top:10px;background:none;border:1px solid var(--max);color:var(--max);border-radius:12px;padding:11px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.rmbtn:active{background:rgba(255,77,109,.12)}
+.backbtn{margin-inline-start:8px;background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
 .okbtn{margin-inline-start:8px;background:var(--ok);color:#04121a;border:0;border-radius:8px;padding:4px 12px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
 .okbtn[disabled]{opacity:.5}
 .adminnone{color:var(--dim);padding:4px 2px}
@@ -284,6 +287,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <input class="fld" id="biznote" maxlength="60" autocomplete="off" style="display:none;margin-bottom:8px">
     <div class="rbtns" id="rbtns"></div>
     <button class="ownbtn" id="ownbtn"></button>
+    <button class="rmbtn" id="rmbtn">הסרת המקום מהאתר</button>
     <button class="close" data-x="1">סגירה</button>
   </div>
 </div>
@@ -1111,7 +1115,16 @@ function applyI18n(){
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.codePointAt(0))>>>0;return h};
-const all=()=>BASE.concat(added).concat(shared());
+const all=()=>{const rm=rmSet();
+ return BASE.concat(added).concat(shared()).filter(v=>!rm[v.n+'|'+v.a])};
+// a place the owner took down, and can put back: the newest decision wins
+function rmSet(){const m={},out={};
+ for(const r of remote){const k=String(r.kind||'');
+  if(k!=='rm'&&k!=='unrm')continue;
+  const key=String(r.id||'')+'|'+String(r.note||'');
+  if(!m[key]||m[key].t<(r.t||0))m[key]={t:r.t||0,on:k==='rm'}}
+ for(const k in m)if(m[k].on)out[k]=1;
+ return out}
 // rows the sheet holds as kind 'place|city|cat|lat|lng' become places for every visitor
 function shared(){const out=[],seen={};
  for(const r of remote){
@@ -1380,8 +1393,19 @@ function paintAdmin(){
     (act&&!okIds[r.n+'|'+r.a]?`<button class="okbtn" data-n="${esc(r.n)}" data-a="${esc(r.a)}" data-c="${esc(r.c||'rest')}" data-ad="${esc(r.ad||'')}">אשר</button>`:'')+
     `</div>`).join('')
   : `<div class="adminnone">אין עדיין</div>`;
+ const rm=rmSet(),gone=Object.keys(rm).map(k=>{const p=k.split('|');return{n:p[0],a:p[1]||'',c:'',t:0}});
+ const backRows=gone.length
+  ? gone.slice(0,25).map(r=>`<div class="adminrow"><b>${esc(r.n)}</b><span>${esc(r.a)}</span>`+
+    `<button class="backbtn" data-n="${esc(r.n)}" data-a="${esc(r.a)}">החזר</button></div>`).join('')
+  : '<div class="adminnone">אין</div>';
  box.innerHTML='<div class="adminhead">\u2705 אושרו אוטומטית ('+ok.length+')</div>'+rows(ok,false)+
-  '<div class="adminhead">\u274C לא אומתו — ממתינים לך ('+no.length+')</div>'+rows(no,true);
+  '<div class="adminhead">\u274C לא אומתו — ממתינים לך ('+no.length+')</div>'+rows(no,true)+
+  '<div class="adminhead">\u{1F5D1} הוסרו ('+gone.length+')</div>'+backRows;
+ box.querySelectorAll('.backbtn').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;b.textContent='…';
+  const ok2=await apiSend(b.dataset.n,'unrm|'+b.dataset.a,0,0);
+  if(ok2){toast('הוחזר: '+b.dataset.n);setTimeout(()=>{apiLoad();paintAdmin();paintList()},900)}
+  else{b.disabled=false;b.textContent='החזר';toast(T('eSend'))}});
  box.querySelectorAll('.okbtn').forEach(b=>b.onclick=()=>
   approveSug(b.dataset.n,b.dataset.a,b.dataset.c,b,b.dataset.ad));
 }
@@ -1558,6 +1582,15 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  if(bl){bl.style.display=br?'block':'none';
   if(br)bl.textContent=T('bizSays',{s:lvl(br.v).n,n:br.v,a:ago(br.t)})+(br.note?' — '+br.note:'')}
  const rt=el('reptit');if(rt&&ownsBiz(id))rt.textContent=T('bizAsk');
+ const rb=el('rmbtn');
+ if(rb){rb.style.display=ADMIN?'block':'none';
+  rb.onclick=async()=>{
+   if(!confirm('להסיר את '+v.n+' מהאתר? הוא ייעלם אצל כל המשתמשים.'))return;
+   rb.disabled=true;rb.textContent='מסיר…';
+   const ok=await apiSend(v.n,'rm|'+v.a,0,0);
+   rb.disabled=false;rb.textContent='הסרת המקום מהאתר';
+   if(ok){closeAll();toast('הוסר: '+v.n);setTimeout(()=>{apiLoad();paintList()},900)}
+   else toast(T('eSend'))}}
  const vw=el('viewline'),n7=views7(id);
  // shown only once the count means something, never as a lonely '3 views'
  const MINV=10;
