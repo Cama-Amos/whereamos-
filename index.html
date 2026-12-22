@@ -55,6 +55,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #cfgbadge{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:4px 7px;font-size:12px}
 #agebadge{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:4px 7px;font-size:12px}
 #langsel{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:4px 6px;font-size:12px;font-family:inherit}
+.toplinks{display:flex;gap:14px;justify-content:flex-end;padding:0 0 9px;font-size:12px}
+.toplinks a{color:var(--dim);text-decoration:none}
 .clock{margin-inline-start:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 </style>
 <header class="top"><div class="wrap">
@@ -64,6 +66,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <button id="agebadge" aria-label="age">🎂</button>
   <select id="langsel" aria-label="Language"><option value="he">עב</option><option value="en">EN</option><option value="ar">ع</option><option value="ru">RU</option><option value="fr">FR</option></select>
   <div class="clock" id="clock">--:--</div>
+</div>
+<div class="wrap"><div class="toplinks"><a href="#" id="fbopen">משהו לא עובד?</a><a href="places/" id="allplaces">כל המקומות</a></div>
 </div></header>
 
 <div class="scroll" id="scroll">
@@ -404,7 +408,6 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 
 <div class="toast" id="toast"><div id="toasttxt"></div></div>
 
-<p style="text-align:center;padding:16px 16px 104px;font-size:13px;position:relative;z-index:1"><a href="places/" style="color:#64748b;text-decoration:none">כל המקומות באתר</a><span style="color:#334155"> &nbsp;·&nbsp; </span><a href="#" id="fbopen" style="color:#64748b;text-decoration:none">משהו לא עובד?</a></p>
 <script>
 const CATS=[{id:'all'},{id:'bar'},{id:'club'},{id:'cafe'},{id:'street'},{id:'beach'},{id:'rest'},{id:'park'}];
 const CATN=i=>T(i==='all'?'all':i);
