@@ -190,6 +190,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .agebtns{display:flex;gap:6px;margin-top:10px}
 .pick{width:100%;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700;margin-bottom:8px;text-align:center}
 .promo{font-size:9px;font-weight:700;color:#8a6500;background:var(--mid);border-radius:99px;padding:1px 6px}
+.bizline{display:none;margin-top:12px;background:var(--card2);border:1px solid var(--mid);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--fg);line-height:1.5}
 .ownbtn{width:100%;margin-top:14px;background:var(--card2);border:1px dashed var(--line);color:var(--dim);border-radius:12px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .ownbtn:active{background:var(--line)}
 .card:has(.promo){border-color:var(--mid)}
@@ -230,6 +231,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="legend" id="legend"><span><i style="background:var(--ok)"></i>ריק</span><span><i style="background:var(--mid)"></i>נעים</span><span><i style="background:var(--hot)"></i>עמוס</span><span><i style="background:var(--max)"></i>מפוצץ</span></div>
     <div class="src" id="dsrc"></div>
     <div class="agebox" id="agebox"></div>
+    <div class="bizline" id="bizline"></div>
     <div class="rtit" id="reptit"></div>
     <div class="rbtns" id="rbtns"></div>
     <button class="ownbtn" id="ownbtn"></button>
@@ -565,6 +567,8 @@ if(!mePos)mePos=[32.1356,34.8456];
 // Promotion moves a place to the top of its list and marks it. It never changes crowd data.
 const PROMO={}; // הוסף כאן עסק משלם: 'שם|עיר':{until:'YYYY-MM-DD'}
 const ADMAIL='liamalkoby@gmail.com';
+const bizKeys=()=>{try{return JSON.parse(localStorage.getItem('crowd-biz')||'[]')}catch(e){return[]}};
+const ownsBiz=id=>bizKeys().indexOf(id)>=0;
 const isPromo=v=>{const e=PROMO[v.n+'|'+v.a];
  return !!e&&(!e.until||new Date(e.until)>=new Date())};
 // ===== דיווחים משותפים =====
@@ -728,7 +732,7 @@ try{reports=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 
 const el=i=>document.getElementById(i);
 const L={
- he:{ownB:'קדמו את {n} — 100 ₪ לחודש',advPrice:'הקידום עולה 100 ₪ לחודש, ללא התחייבות. ניתן לבטל בכל רגע.',promo:'מקודם',adv:'פרסמו אצלנו',advT:'קידום עסק',advB:'שליחת פנייה',advTxt:'עסק מקודם מופיע בראש הרשימה ובמפה עם סימון בולט, בעיר ובקטגוריה שלו. הקידום משפיע על המיקום ברשימה בלבד — נתוני העומס, השעות ודיווחי המשתמשים נשארים זהים לכל מקום אחר ואינם ניתנים לרכישה.',advNote:'כל מקום מקודם מסומן בתווית "מקודם" לכל המשתמשים.',ageAsk:'בן כמה אתה?',ageWhy:'כדי להתאים לך המלצות. נשמר במכשיר שלך בלבד ולא נשלח לאף אחד.',skip:'דלג',fits:'מתאים לי',a18:'18+',minor:'מקומות שמגישים אלכוהול מסומנים 18+ ואינם כלולים בהמלצות.',chAge:'שינוי גיל',under:'מתחת ל-18',fav:'מועדפים',age:'טווח גילאים',ageQ:'מה טווח הגילאים שם עכשיו?',tFav:'נוסף למועדפים',tUnfav:'הוסר מהמועדפים',noFav:'עוד לא סימנת מועדפים — לחץ על הכוכב בכרטיס',yrs:'שנים',ageEst:'הערכה',ageRep:'לפי דיווחים',manual:'סימון ידני',t:'כמה עמוס?',demo:'נתוני דמו',all:'הכל',bar:'ברים',club:'מועדונים',street:'רחובות ובילוי',beach:'חופים',rest:'מסעדות',park:'חניונים',
+ he:{bizSays:'מהעסק · {s} ({n}%) · {a}',bizAsk:'דווח כבעל העסק — זמן אמת בלבד',ownB:'קדמו את {n} — 100 ₪ לחודש',advPrice:'הקידום עולה 100 ₪ לחודש, ללא התחייבות. ניתן לבטל בכל רגע.',promo:'מקודם',adv:'פרסמו אצלנו',advT:'קידום עסק',advB:'שליחת פנייה',advTxt:'עסק מקודם מופיע בראש הרשימה ובמפה עם סימון בולט, בעיר ובקטגוריה שלו. הקידום משפיע על המיקום ברשימה בלבד — נתוני העומס, השעות ודיווחי המשתמשים נשארים זהים לכל מקום אחר ואינם ניתנים לרכישה.',advNote:'כל מקום מקודם מסומן בתווית "מקודם" לכל המשתמשים.',ageAsk:'בן כמה אתה?',ageWhy:'כדי להתאים לך המלצות. נשמר במכשיר שלך בלבד ולא נשלח לאף אחד.',skip:'דלג',fits:'מתאים לי',a18:'18+',minor:'מקומות שמגישים אלכוהול מסומנים 18+ ואינם כלולים בהמלצות.',chAge:'שינוי גיל',under:'מתחת ל-18',fav:'מועדפים',age:'טווח גילאים',ageQ:'מה טווח הגילאים שם עכשיו?',tFav:'נוסף למועדפים',tUnfav:'הוסר מהמועדפים',noFav:'עוד לא סימנת מועדפים — לחץ על הכוכב בכרטיס',yrs:'שנים',ageEst:'הערכה',ageRep:'לפי דיווחים',manual:'סימון ידני',t:'כמה עמוס?',demo:'נתוני דמו',all:'הכל',bar:'ברים',club:'מועדונים',street:'רחובות ובילוי',beach:'חופים',rest:'מסעדות',park:'חניונים',
   areas:'כל האזורים',sName:'לפי שם א-ת',sFree:'מהכי פנוי ↑',sNear:'הכי קרוב 📍',
   l0:'ריק',l1:'נעים',l2:'עמוס',l3:'מפוצץ',shut:'סגור',opens:'נפתח ב-',rep:'דיווח',est:'הערכה',now:'עכשיו',
   min:'לפני {n} דק׳',hr:'לפני {n} ש׳',add:'+ הוסף מקום',
@@ -744,7 +748,7 @@ const L={
   eShort:'צריך שם מקום ואזור.',eDb:'אין חיבור לאחסון המשותף — נסה לרענן.',eDup:'המקום כבר קיים ברשימה.',
   prog:'מחפש ברשת אם המקום קיים…',srcAi:'שעות העומס הוערכו ע"י AI — לא נתוני גוגל רשמיים.',srcCat:'דפוס שעות אופייני לקטגוריה.',
   days:['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],dir:'rtl'},
- en:{ownB:'Promote {n} — 100 NIS / month',advPrice:'Promotion costs 100 NIS a month, no commitment. Cancel any time.',promo:'Sponsored',adv:'Advertise here',advT:'Promote a business',advB:'Send enquiry',advTxt:'A promoted business appears at the top of the list and is marked on the map, within its city and category. Promotion affects list placement only — crowd levels, hours and user reports stay the same as for any other place and cannot be bought.',advNote:'Every promoted place is labelled "Sponsored" for all users.',ageAsk:'How old are you?',ageWhy:'Used to match recommendations. Kept on your device and sent to no one.',skip:'Skip',fits:'Fits me',a18:'18+',minor:'Places serving alcohol are marked 18+ and are left out of recommendations.',chAge:'Change age',under:'Under 18',fav:'Favourites',age:'Age range',ageQ:'What age range is there now?',tFav:'Added to favourites',tUnfav:'Removed from favourites',noFav:'No favourites yet — tap the star on a card',yrs:'yrs',ageEst:'estimate',ageRep:'from reports',manual:'Set manually',t:'How Busy?',demo:'Demo data',all:'All',bar:'Bars',club:'Clubs',street:'Streets & nightlife',beach:'Beaches',rest:'Restaurants',park:'Parking',
+ en:{bizSays:'From the venue · {s} ({n}%) · {a}',bizAsk:'Report as the venue — live only',ownB:'Promote {n} — 100 NIS / month',advPrice:'Promotion costs 100 NIS a month, no commitment. Cancel any time.',promo:'Sponsored',adv:'Advertise here',advT:'Promote a business',advB:'Send enquiry',advTxt:'A promoted business appears at the top of the list and is marked on the map, within its city and category. Promotion affects list placement only — crowd levels, hours and user reports stay the same as for any other place and cannot be bought.',advNote:'Every promoted place is labelled "Sponsored" for all users.',ageAsk:'How old are you?',ageWhy:'Used to match recommendations. Kept on your device and sent to no one.',skip:'Skip',fits:'Fits me',a18:'18+',minor:'Places serving alcohol are marked 18+ and are left out of recommendations.',chAge:'Change age',under:'Under 18',fav:'Favourites',age:'Age range',ageQ:'What age range is there now?',tFav:'Added to favourites',tUnfav:'Removed from favourites',noFav:'No favourites yet — tap the star on a card',yrs:'yrs',ageEst:'estimate',ageRep:'from reports',manual:'Set manually',t:'How Busy?',demo:'Demo data',all:'All',bar:'Bars',club:'Clubs',street:'Streets & nightlife',beach:'Beaches',rest:'Restaurants',park:'Parking',
   areas:'All areas',sName:'By name A-Z',sFree:'Least busy ↑',sNear:'Nearest 📍',
   l0:'Empty',l1:'Pleasant',l2:'Busy',l3:'Packed',shut:'Closed',opens:'Opens at ',rep:'Report',est:'Estimate',now:'now',
   min:'{n} min ago',hr:'{n} h ago',add:'+ Add place',
@@ -760,7 +764,7 @@ const L={
   eShort:'A place name and an area are required.',eDb:'No connection to shared storage — try refreshing.',eDup:'That place is already on the list.',
   prog:'Searching the web for this place…',srcAi:'Busy hours estimated by AI — not official Google data.',srcCat:'Typical pattern for this category.',
   days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dir:'ltr'},
- ar:{ownB:'روّج {n} — 100 شيكل شهريًا',advPrice:'الترويج بـ100 شيكل شهريًا، دون التزام. يمكن الإلغاء في أي وقت.',promo:'مُموّل',adv:'أعلن معنا',advT:'ترويج عمل تجاري',advB:'إرسال استفسار',advTxt:'يظهر العمل المُموّل أعلى القائمة وبعلامة على الخريطة ضمن مدينته وفئته. الترويج يؤثر على الترتيب فقط — بيانات الازدحام والساعات وتقارير المستخدمين تبقى كما هي ولا تُشترى.',advNote:'كل مكان مُموّل يحمل علامة «مُموّل» لجميع المستخدمين.',ageAsk:'كم عمرك؟',ageWhy:'لتخصيص التوصيات. يُحفظ على جهازك فقط ولا يُرسل لأحد.',skip:'تخطٍ',fits:'يناسبني',a18:'+18',minor:'الأماكن التي تقدم الكحول مُعلّمة +18 وغير مشمولة بالتوصيات.',chAge:'تغيير العمر',under:'أقل من 18',fav:'المفضلة',age:'الفئة العمرية',ageQ:'ما الفئة العمرية الآن؟',tFav:'أُضيف إلى المفضلة',tUnfav:'أُزيل من المفضلة',noFav:'لا مفضلات بعد — اضغط النجمة على البطاقة',yrs:'سنة',ageEst:'تقدير',ageRep:'حسب التقارير',manual:'تحديد يدوي',t:'كم مزدحم؟',demo:'بيانات تجريبية',all:'الكل',bar:'بارات',club:'نوادٍ',street:'شوارع وترفيه',beach:'شواطئ',rest:'مطاعم',park:'مواقف',
+ ar:{bizSays:'من المكان · {s} ({n}%) · {a}',bizAsk:'أبلغ بصفتك المكان — مباشر فقط',ownB:'روّج {n} — 100 شيكل شهريًا',advPrice:'الترويج بـ100 شيكل شهريًا، دون التزام. يمكن الإلغاء في أي وقت.',promo:'مُموّل',adv:'أعلن معنا',advT:'ترويج عمل تجاري',advB:'إرسال استفسار',advTxt:'يظهر العمل المُموّل أعلى القائمة وبعلامة على الخريطة ضمن مدينته وفئته. الترويج يؤثر على الترتيب فقط — بيانات الازدحام والساعات وتقارير المستخدمين تبقى كما هي ولا تُشترى.',advNote:'كل مكان مُموّل يحمل علامة «مُموّل» لجميع المستخدمين.',ageAsk:'كم عمرك؟',ageWhy:'لتخصيص التوصيات. يُحفظ على جهازك فقط ولا يُرسل لأحد.',skip:'تخطٍ',fits:'يناسبني',a18:'+18',minor:'الأماكن التي تقدم الكحول مُعلّمة +18 وغير مشمولة بالتوصيات.',chAge:'تغيير العمر',under:'أقل من 18',fav:'المفضلة',age:'الفئة العمرية',ageQ:'ما الفئة العمرية الآن؟',tFav:'أُضيف إلى المفضلة',tUnfav:'أُزيل من المفضلة',noFav:'لا مفضلات بعد — اضغط النجمة على البطاقة',yrs:'سنة',ageEst:'تقدير',ageRep:'حسب التقارير',manual:'تحديد يدوي',t:'كم مزدحم؟',demo:'بيانات تجريبية',all:'الكل',bar:'بارات',club:'نوادٍ',street:'شوارع وترفيه',beach:'شواطئ',rest:'مطاعم',park:'مواقف',
   areas:'كل المناطق',sName:'حسب الاسم',sFree:'الأقل ازدحامًا ↑',sNear:'الأقرب 📍',
   l0:'فارغ',l1:'مريح',l2:'مزدحم',l3:'مكتظ',shut:'مغلق',opens:'يفتح في ',rep:'تقرير',est:'تقدير',now:'الآن',
   min:'قبل {n} د',hr:'قبل {n} س',add:'+ أضف مكانًا',
@@ -776,7 +780,7 @@ const L={
   eShort:'يلزم اسم المكان والمنطقة.',eDb:'لا اتصال بالتخزين المشترك — حدّث الصفحة.',eDup:'المكان موجود بالفعل.',
   prog:'جارٍ البحث في الشبكة…',srcAi:'ساعات الازدحام مقدّرة بالذكاء الاصطناعي — ليست بيانات غوغل رسمية.',srcCat:'النمط المعتاد لهذه الفئة.',
   days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],dir:'rtl'},
- ru:{ownB:'Продвинуть {n} — 100 ₪ в месяц',advPrice:'Продвижение стоит 100 ₪ в месяц, без обязательств. Отмена в любой момент.',promo:'Реклама',adv:'Реклама здесь',advT:'Продвижение заведения',advB:'Отправить запрос',advTxt:'Продвигаемое заведение показывается вверху списка и отмечается на карте в своём городе и категории. Продвижение влияет только на позицию — загруженность, часы работы и отчёты пользователей остаются прежними и не продаются.',advNote:'Каждое продвигаемое место помечено словом «Реклама» для всех.',ageAsk:'Сколько вам лет?',ageWhy:'Чтобы подобрать рекомендации. Хранится только на вашем устройстве.',skip:'Пропустить',fits:'Мне подходит',a18:'18+',minor:'Места с алкоголем помечены 18+ и не входят в рекомендации.',chAge:'Изменить возраст',under:'До 18',fav:'Избранное',age:'Возраст',ageQ:'Какой там сейчас возраст?',tFav:'Добавлено в избранное',tUnfav:'Убрано из избранного',noFav:'Пока нет избранного — нажмите звёздочку на карточке',yrs:'лет',ageEst:'оценка',ageRep:'по отчётам',manual:'Отметить вручную',t:'Насколько людно?',demo:'Демо-данные',all:'Все',bar:'Бары',club:'Клубы',street:'Улицы и досуг',beach:'Пляжи',rest:'Рестораны',park:'Парковки',
+ ru:{bizSays:'От заведения · {s} ({n}%) · {a}',bizAsk:'Отчёт от заведения — только в реальном времени',ownB:'Продвинуть {n} — 100 ₪ в месяц',advPrice:'Продвижение стоит 100 ₪ в месяц, без обязательств. Отмена в любой момент.',promo:'Реклама',adv:'Реклама здесь',advT:'Продвижение заведения',advB:'Отправить запрос',advTxt:'Продвигаемое заведение показывается вверху списка и отмечается на карте в своём городе и категории. Продвижение влияет только на позицию — загруженность, часы работы и отчёты пользователей остаются прежними и не продаются.',advNote:'Каждое продвигаемое место помечено словом «Реклама» для всех.',ageAsk:'Сколько вам лет?',ageWhy:'Чтобы подобрать рекомендации. Хранится только на вашем устройстве.',skip:'Пропустить',fits:'Мне подходит',a18:'18+',minor:'Места с алкоголем помечены 18+ и не входят в рекомендации.',chAge:'Изменить возраст',under:'До 18',fav:'Избранное',age:'Возраст',ageQ:'Какой там сейчас возраст?',tFav:'Добавлено в избранное',tUnfav:'Убрано из избранного',noFav:'Пока нет избранного — нажмите звёздочку на карточке',yrs:'лет',ageEst:'оценка',ageRep:'по отчётам',manual:'Отметить вручную',t:'Насколько людно?',demo:'Демо-данные',all:'Все',bar:'Бары',club:'Клубы',street:'Улицы и досуг',beach:'Пляжи',rest:'Рестораны',park:'Парковки',
   areas:'Все районы',sName:'По названию',sFree:'Свободнее ↑',sNear:'Ближайшие 📍',
   l0:'Пусто',l1:'Спокойно',l2:'Людно',l3:'Битком',shut:'Закрыто',opens:'Откроется в ',rep:'Отчёт',est:'Оценка',now:'сейчас',
   min:'{n} мин назад',hr:'{n} ч назад',add:'+ Добавить место',
@@ -792,7 +796,7 @@ const L={
   eShort:'Нужны название и район.',eDb:'Нет связи с общим хранилищем — обновите страницу.',eDup:'Это место уже в списке.',
   prog:'Ищу место в сети…',srcAi:'Часы загруженности оценены ИИ — это не данные Google.',srcCat:'Типичный профиль категории.',
   days:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],dir:'ltr'},
- fr:{ownB:'Promouvoir {n} — 100 ₪ / mois',advPrice:'La promotion coûte 100 ₪ par mois, sans engagement. Annulable à tout moment.',promo:'Sponsorisé',adv:'Annoncez ici',advT:'Promouvoir un établissement',advB:'Envoyer une demande',advTxt:'Un établissement sponsorisé apparaît en haut de la liste et est signalé sur la carte, dans sa ville et sa catégorie. La promotion ne change que le classement — fréquentation, horaires et signalements restent identiques et ne s\u2019achètent pas.',advNote:'Chaque lieu sponsorisé porte la mention « Sponsorisé » pour tous.',ageAsk:'Quel âge avez-vous ?',ageWhy:'Pour adapter les recommandations. Conservé sur votre appareil uniquement.',skip:'Passer',fits:'Me convient',a18:'18+',minor:'Les lieux servant de l\u2019alcool sont marqués 18+ et exclus des recommandations.',chAge:'Changer l\u2019âge',under:'Moins de 18',fav:'Favoris',age:'Tranche d\u2019âge',ageQ:'Quelle tranche d\u2019âge maintenant ?',tFav:'Ajouté aux favoris',tUnfav:'Retiré des favoris',noFav:'Aucun favori — touchez l\u2019étoile sur une fiche',yrs:'ans',ageEst:'estimation',ageRep:'selon les signalements',manual:'Placer à la main',t:'C\u2019est bondé ?',demo:'Données démo',all:'Tout',bar:'Bars',club:'Clubs',street:'Rues et sorties',beach:'Plages',rest:'Restaurants',park:'Parkings',
+ fr:{bizSays:'Du lieu · {s} ({n}%) · {a}',bizAsk:'Signaler en tant que lieu — en direct uniquement',ownB:'Promouvoir {n} — 100 ₪ / mois',advPrice:'La promotion coûte 100 ₪ par mois, sans engagement. Annulable à tout moment.',promo:'Sponsorisé',adv:'Annoncez ici',advT:'Promouvoir un établissement',advB:'Envoyer une demande',advTxt:'Un établissement sponsorisé apparaît en haut de la liste et est signalé sur la carte, dans sa ville et sa catégorie. La promotion ne change que le classement — fréquentation, horaires et signalements restent identiques et ne s\u2019achètent pas.',advNote:'Chaque lieu sponsorisé porte la mention « Sponsorisé » pour tous.',ageAsk:'Quel âge avez-vous ?',ageWhy:'Pour adapter les recommandations. Conservé sur votre appareil uniquement.',skip:'Passer',fits:'Me convient',a18:'18+',minor:'Les lieux servant de l\u2019alcool sont marqués 18+ et exclus des recommandations.',chAge:'Changer l\u2019âge',under:'Moins de 18',fav:'Favoris',age:'Tranche d\u2019âge',ageQ:'Quelle tranche d\u2019âge maintenant ?',tFav:'Ajouté aux favoris',tUnfav:'Retiré des favoris',noFav:'Aucun favori — touchez l\u2019étoile sur une fiche',yrs:'ans',ageEst:'estimation',ageRep:'selon les signalements',manual:'Placer à la main',t:'C\u2019est bondé ?',demo:'Données démo',all:'Tout',bar:'Bars',club:'Clubs',street:'Rues et sorties',beach:'Plages',rest:'Restaurants',park:'Parkings',
   areas:'Toutes les zones',sName:'Par nom',sFree:'Moins bondé ↑',sNear:'Au plus près 📍',
   l0:'Vide',l1:'Agréable',l2:'Fréquenté',l3:'Bondé',shut:'Fermé',opens:'Ouvre à ',rep:'Signalement',est:'Estimation',now:'maintenant',
   min:'il y a {n} min',hr:'il y a {n} h',add:'+ Ajouter un lieu',
@@ -862,8 +866,12 @@ const WIN={club:60,bar:75,nightst:75,street:90,market:90,shop:90,rest:90,beach:1
 const winOf=v=>(WIN[v.p]||WIN[v.c]||90);
 function fresh(id,win){const t=Date.now(),ms=(win||90)*6e4;
  const mine=reports.filter(r=>r.id===id&&t-r.t<ms);
- const theirs=remote.filter(r=>r.kind==='crowd'&&r.id===id&&t-r.t<ms);
+ const theirs=remote.filter(r=>(r.kind==='crowd'||r.kind==='biz')&&r.id===id&&t-r.t<ms);
  return mine.concat(theirs).sort((a,b)=>a.t-b.t)}
+// the venue's own live report: same weight as anyone else's, shown with its source
+function bizRep(id){const t=Date.now();
+ const f=remote.filter(r=>r.kind==='biz'&&r.id===id&&t-r.t<30*6e4).sort((a,b)=>a.t-b.t);
+ return f.length?f[f.length-1]:null}
 function level(v){const h=now().getHours();
  if(!isOpen(v,h))return{p:0,src:null,closed:true};
  const base=typical(v,h),win=winOf(v),f=fresh(v.id,win);
@@ -1020,11 +1028,15 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
   `<div class="agehead" style="margin-top:${ag?'10px':'0'}">${esc(T('ageQ'))}</div>`+
   `<div class="agebtns">${AGEBTN.map(([a,b])=>`<button class="ab" data-a="${a}" data-b="${b}">${a}-${b===60?'+':b}</button>`).join('')}</div>`;
  el('agebox').querySelectorAll('.ab').forEach(b=>b.onclick=()=>reportAge(id,+b.dataset.a,+b.dataset.b));
+ const br=bizRep(id),bl=el('bizline');
+ if(bl){bl.style.display=br?'block':'none';
+  if(br)bl.textContent=T('bizSays',{s:lvl(br.v).n,n:br.v,a:ago(br.t)})}
+ const rt=el('reptit');if(rt&&ownsBiz(id))rt.textContent=T('bizAsk');
  el('rbtns').innerHTML=REP.map(r=>`<button class="rb" data-v="${r.v}">${esc(T(r.k))} ${r.e}</button>`).join('');
  el('rbtns').querySelectorAll('.rb').forEach(b=>b.onclick=()=>report(id,+b.dataset.v));
  open_('sheet');
 }
-function report(id,v){reports.push({id,v,t:Date.now()});apiSend(id,'crowd',v,0).then(ok=>{if(ok)setTimeout(apiLoad,600)});
+function report(id,v){reports.push({id,v,t:Date.now()});apiSend(id,ownsBiz(id)?'biz':'crowd',v,0).then(ok=>{if(ok)setTimeout(apiLoad,600)});
  reports=reports.filter(r=>Date.now()-r.t<24*36e5);
  try{localStorage.setItem(KEY,JSON.stringify(reports))}catch(e){}
  closeAll();paintList();toast(T('tRep'))}
@@ -1142,6 +1154,12 @@ function start(s){if(s&&s.cat)st={...st,...s};
  const ab=el('agebadge');if(ab)ab.onclick=askAge;
  const ao=el('advopen');if(ao)ao.onclick=()=>el('advsheet').dataset.open='1';
  let ADMIN=false;
+ try{const hb=(location.hash||'')+(location.search||'');
+  const mb=hb.match(/crowd-biz=([A-Za-z0-9_-]+)/);
+  if(mb){let L=[];try{L=JSON.parse(localStorage.getItem('crowd-biz')||'[]')}catch(e){}
+   if(L.indexOf(mb[1])<0)L.push(mb[1]);
+   localStorage.setItem('crowd-biz',JSON.stringify(L));
+   try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
  try{const h=(location.hash||'')+(location.search||'');
   if(/crowd-admin/.test(h)){localStorage.setItem('crowd-admin','1');
    try{history.replaceState(null,'',location.pathname)}catch(e){}}
