@@ -485,7 +485,8 @@ const BASE=[
  
  {n:'מרינה אילת',c:'street',a:'אילת',ag:[22,40],p:'nightst',k:85}
 ].map((v,i)=>({...v,id:'b'+i}));
-const LVL=[{m:25,k:'l0',c:'--ok'},{m:50,k:'l1',c:'--mid'},{m:75,k:'l2',c:'--hot'},{m:101,k:'l3',c:'--max'}];
+// 'packed' is reserved for genuinely packed: a busy-but-fine place stays 'busy'
+const LVL=[{m:30,k:'l0',c:'--ok'},{m:58,k:'l1',c:'--mid'},{m:84,k:'l2',c:'--hot'},{m:101,k:'l3',c:'--max'}];
 const REP=[{v:12,e:'😌',k:'l0'},{v:40,e:'🙂',k:'l1'},{v:68,e:'😅',k:'l2'},{v:92,e:'🥵',k:'l3'}];
 const OPEN={club:[23,5],bar:[18,3],rest:[12,24],beach:[6,20],market:[8,19],shop:[10,22],street:null,park:null};
 const hoursOf=v=>v.o!==undefined?v.o:(OPEN[v.p]!==undefined?OPEN[v.p]:(OPEN[v.c]!==undefined?OPEN[v.c]:null));
@@ -1073,7 +1074,7 @@ function typical(v,h,d){
  const wd=d===undefined?now().getDay():d,hh=(h+24)%24,nd=hh<5?(wd+6)%7:wd;
  const f=dayf(v.p||v.c,nd),k=(typeof v.k==='number'?v.k:80)/100;
  const p=Array.isArray(v.h)&&v.h.length===24?v.h:(PAT[v.p]||PAT[v.c]||PAT.rest);
- return Math.max(1,Math.min(100,Math.round(p[hh]*f*k)))}
+ return Math.max(1,Math.min(100,Math.round(p[hh]*f*k*.9)))}
 // how long a report stays relevant, in minutes — a club turns over faster than a beach
 const WIN={club:60,bar:75,nightst:75,street:90,market:90,shop:90,rest:90,beach:180,park:120};
 const winOf=v=>(WIN[v.p]||WIN[v.c]||90);
