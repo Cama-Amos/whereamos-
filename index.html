@@ -270,7 +270,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 </div>
 
 <div class="sheet" id="agesheet" role="dialog" aria-modal="true">
-  <div class="scrim"></div>
+  <div class="scrim" data-x="1"></div>
   <div class="panel">
     <div class="grab"></div>
     <div class="dname" id="agetit"></div>
@@ -1161,8 +1161,12 @@ function start(s){if(s&&s.cat)st={...st,...s};
   el('agepick').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
    myAge=BRACK[+b.dataset.i];try{localStorage.setItem(UKEY,JSON.stringify(myAge))}catch(e){}
    closeAll();paintList();if(isMinor())toast(T('minor'))});
+  const sk=el('ageskip');
+  if(sk)sk.onclick=()=>{try{localStorage.setItem('crowd-ageskip','1')}catch(e){}
+   closeAll();paintList()};
   el('agesheet').dataset.open='1'};
- if(!myAge)setTimeout(askAge,400);
+ let skipped=false;try{skipped=localStorage.getItem('crowd-ageskip')==='1'}catch(e){}
+ if(!myAge&&!skipped)setTimeout(askAge,400);
  const ab=el('agebadge');if(ab)ab.onclick=askAge;
  const ao=el('advopen');if(ao)ao.onclick=()=>el('advsheet').dataset.open='1';
  try{const hb=(location.hash||'')+(location.search||'');
