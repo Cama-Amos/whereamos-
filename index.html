@@ -196,6 +196,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #advbtn:active{background:#1d4ed8}
 #ownbtn{background:#0ea5e9;border:1px solid #0ea5e9;color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(14,165,233,.3)}
 #ownbtn:active{background:#0284c7;border-color:#0284c7}
+.nowtag{display:none;font-size:10px;font-weight:800;letter-spacing:.08em;color:#04121a;background:var(--acc);border-radius:99px;padding:2px 9px;margin-bottom:6px}
+.hcol[data-now='1'] .hlab{color:var(--acc);font-weight:800}
+.hcol[data-now='1'] .hbar{outline:2px solid var(--acc);outline-offset:1px}
 .viewline{display:none;margin-top:12px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--fg)}
 .viewpitch{display:none;margin-top:14px;background:rgba(14,165,233,.12);border:1px solid #0ea5e9;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--fg);line-height:1.5}
 .termsep{height:1px;background:var(--line);margin:18px 0 14px}
@@ -245,6 +248,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="grab"></div>
     <div class="dname" id="dname"></div>
     <div class="dsub" id="dsub"></div>
+    <div class="nowtag" id="nowtag"></div>
     <div class="big"><div class="bigpct" id="dpct"></div><div><div class="status" id="dstatus"></div><div class="dsub" id="dmeta"></div></div></div>
     <div class="rtit" id="charttit">שעות אופייניות</div>
     <div class="days" id="days"></div>
@@ -1058,6 +1062,7 @@ function applyI18n(){
  const fb=el('favbtn');if(fb)fb.textContent=st.fav?'★ '+T('fav'):'☆';
  set('advopen',T('adv'));set('advtit',T('advT'));set('advtxt',T('advTxt'));
  set('advnote',T('advPrice')+' '+T('advNote'));set('advclose',T('close'));set('advmail',ADMAIL);
+ {const nt=el('nowtag');if(nt)nt.textContent=T('now').toUpperCase()}
  set('pricebig',T('price'));set('pricesub',T('priceSub'));
  const tb=el('advterms');
  if(tb)tb.innerHTML=T('terms').map(t=>'<div>'+t.replace(/^\*(.+?)\*/,'<b>$1</b>')+'</div>').join('');
@@ -1309,9 +1314,20 @@ function openSheet(id){const v=all().find(x=>x.id===id);if(!v)return;
  el('dmeta').textContent=isOpen(v,h)?(src?T('rep')+' '+ago(src):T('est')):(T('shut')+' · '+T('opens')+hhmm(hoursOf(v)[0]));
  let day=now().getDay(),pick=h;
  const HRS=Array.from({length:18},(_,i)=>(i+6)%24);
- const readout=()=>{const sh=!isOpen(v,pick),t=sh?0:typical(v,pick,day),l=lvl(t),isNow=pick===h&&day===now().getDay();
+ // the big meter follows whatever hour you tap, and says NOW when it is showing this moment
+ const readout=()=>{const isNow=pick===h&&day===now().getDay();
+  const sh=!isOpen(v,pick);
+  const live=level(v);
+  const t=sh?0:(isNow?live.p:typical(v,pick,day)),l=lvl(t);
   el('read').innerHTML=(sh?`<b style="color:var(--dim)">${esc(T('shut'))}</b>`:`<b style="color:var(${l.c})">${t}%</b><span style="color:var(${l.c})">${l.n}</span>`)+
    `<small>${esc(T('days')[day])} · ${String(pick).padStart(2,'0')}:00${isNow?' · '+esc(T('now')):''}</small>`;
+  const bp=el('dpct'),bs=el('dstatus'),bm=el('dmeta'),bn=el('nowtag');
+  if(bp){bp.textContent=sh?'--':t+'%';bp.style.color=`var(${sh?'--dim':l.c})`}
+  if(bs){bs.textContent=sh?T('shut'):l.n;bs.style.color=`var(${sh?'--dim':l.c})`}
+  if(bm)bm.textContent=isNow
+   ? (sh?T('shut')+' · '+T('opens')+hhmm(hoursOf(v)[0]):(live.src?T('rep')+' '+ago(live.src):T('est')))
+   : T('days')[day]+' · '+String(pick).padStart(2,'0')+':00'+(sh?' · '+T('shut'):'');
+  if(bn)bn.style.display=isNow?'inline-block':'none';
   el('chart').querySelectorAll('.hcol').forEach(c=>c.dataset.sel=(+c.dataset.h===pick?'1':'0'))};
  const drawChart=()=>{
   el('charttit').textContent=T('typ',{d:T('days')[day]});
