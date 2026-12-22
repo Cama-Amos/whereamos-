@@ -1131,8 +1131,16 @@ function start(s){if(s&&s.cat)st={...st,...s};
  if(!myAge)setTimeout(askAge,400);
  const ab=el('agebadge');if(ab)ab.onclick=askAge;
  const ao=el('advopen');if(ao)ao.onclick=()=>el('advsheet').dataset.open='1';
+ let ADMIN=false;
+ try{const h=(location.hash||'')+(location.search||'');
+  if(/crowd-admin/.test(h)){localStorage.setItem('crowd-admin','1');
+   try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  if(/crowd-exit/.test(h)){localStorage.removeItem('crowd-admin');
+   try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  ADMIN=localStorage.getItem('crowd-admin')==='1'}catch(e){}
  const cb=el('cfgbadge');
- if(cb)cb.onclick=()=>{el('cfg-url').value=API.url;el('cfg-key').value=API.key;
+ if(cb&&!ADMIN)cb.style.display='none';
+ if(cb&&ADMIN)cb.onclick=()=>{el('cfg-url').value=API.url;el('cfg-key').value=API.key;
   el('cfg-msg').textContent='';el('cfgsheet').dataset.open='1'};
  const cfgText=()=>'window.CROWD_API = {\n  url: "'+el('cfg-url').value.trim()+'",\n  key: "'+el('cfg-key').value.trim()+'"\n};\n';
  const cn=el('cfg-new');
