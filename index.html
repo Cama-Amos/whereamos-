@@ -295,6 +295,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div style="height:16px"></div>
     <input class="fld" id="f-name" maxlength="40" placeholder="שם המקום" autocomplete="off">
     <input class="fld" id="f-area" maxlength="24" placeholder="עיר / אזור" autocomplete="off">
+    <input class="fld" id="f-addr" maxlength="60" placeholder="רחוב ומספר (לא חובה — עוזר לאתר במפה)" autocomplete="off">
     <select class="fld" id="f-cat"></select>
     <div class="prog" id="f-prog"></div>
     <div class="err" id="f-err"></div>
@@ -1188,8 +1189,8 @@ const OSM_KINDS={bar:['bar','pub','biergarten','nightclub'],club:['nightclub','b
  rest:['restaurant','fast_food','cafe','food_court'],beach:['beach','beach_resort'],
  street:['street','pedestrian','square','neighbourhood','suburb','marketplace'],
  park:['parking','car_park']};
-async function osmCheck(name,area,cat){
- const q=encodeURIComponent(name+', '+area+', Israel');
+async function osmCheck(name,area,cat,addr){
+ const q=encodeURIComponent(name+', '+(addr?addr+', ':'')+area+', Israel');
  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=he&q='+q;
  const r=await fetch(url,{headers:{'Accept':'application/json'}});
  if(!r.ok)throw new Error('net');
@@ -1204,6 +1205,12 @@ async function osmCheck(name,area,cat){
   const score=(nameHit?2:0)+(typeHit?1:0);
   if(score>=2&&(!best||score>best.score))best={score,row};
  }
+ if(!best&&addr){
+  // an address was given: place it by the address even if the name is unknown to the map
+  const ra=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=he&q='+
+   encodeURIComponent(addr+', '+area+', Israel'),{headers:{'Accept':'application/json'}});
+  if(ra.ok){const rr=await ra.json();
+   if(Array.isArray(rr)&&rr.length)best={score:2,row:rr[0]}}}
  if(!best){
   // second try with the bare name, for places written in short
   const r2=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=he&q='+
@@ -1302,9 +1309,23 @@ async function geoLoose(name,area){
  }catch(e){}
  const c=CITY[area];
  return c?{lat:c[0],lng:c[1],exact:false}:null}
-async function approveSug(n,a,c,btn){
+// accepts "32.0811, 34.7737" or a Maps link that holds a point
+function parsePoint(s){
+ const t=String(s||'').replace(/[\u200e\u200f]/g,'');
+ const m=t.match(/(-?\d{1,2}\.\d{3,})[,\s/@]+(-?\d{1,3}\.\d{3,})/);
+ if(!m)return null;
+ const la=Number(m[1]),lo=Number(m[2]);
+ if(!Number.isFinite(la)||!Number.isFinite(lo))return null;
+ if(la<29.3||la>33.4||lo<34.2||lo>35.9)return null;
+ return{lat:+la.toFixed(5),lng:+lo.toFixed(5),exact:true}}
+async function approveSug(n,a,c,btn,addr){
  if(btn){btn.disabled=true;btn.textContent='…'}
- const g=await geoLoose(n,a);
+ let g=await geoLoose(addr?addr+', '+a:n,a);
+ if(!g||!g.exact){
+  const typed=prompt('לא מצאתי מיקום מדויק ל'+n+'.\nהדבק נקודה ממפות (לחיצה ארוכה על המקום ← העתקת הקואורדינטות),\nאו השאר ריק כדי למקם ליד מרכז '+a+':','');
+  if(typed===null){if(btn){btn.disabled=false;btn.textContent='אשר'}return}
+  const p=parsePoint(typed);
+  if(p)g=p}
  if(!g){if(btn){btn.disabled=false;btn.textContent='אשר'}toast('לא הצלחתי למקם את '+a);return}
  const ok=await apiSend(n,'place|'+a+'|'+c+'|'+g.lat+'|'+g.lng,0,0);
  if(!ok){if(btn){btn.disabled=false;btn.textContent='אשר'}toast(T('eSend'));return}
@@ -1319,7 +1340,7 @@ function paintAdmin(){
   const k=String(r.kind||'');
   if(k!=='place'&&k!=='add')continue;
   const p=String(r.note||'').split('|');
-  const row={n:String(r.id||''),a:p[0]||'',c:p[1]||'',t:r.t||0};
+  const row={n:String(r.id||''),a:p[0]||'',c:p[1]||'',ad:(k==='add'?(p[2]||''):''),t:r.t||0};
   if(!row.n)continue;
   (k==='place'?ok:no).push(row);
  }
@@ -1329,13 +1350,13 @@ function paintAdmin(){
  const rows=(a,act)=>a.length
   ? a.slice(0,25).map(r=>`<div class="adminrow"><b>${esc(r.n)}</b><span>${esc(r.a)}${r.c?' · '+esc(CN(r.c)):''}</span>`+
     `<span class="when">${r.t?esc(ago(r.t)):''}</span>`+
-    (act&&!okIds[r.n+'|'+r.a]?`<button class="okbtn" data-n="${esc(r.n)}" data-a="${esc(r.a)}" data-c="${esc(r.c||'rest')}">אשר</button>`:'')+
+    (act&&!okIds[r.n+'|'+r.a]?`<button class="okbtn" data-n="${esc(r.n)}" data-a="${esc(r.a)}" data-c="${esc(r.c||'rest')}" data-ad="${esc(r.ad||'')}">אשר</button>`:'')+
     `</div>`).join('')
   : `<div class="adminnone">אין עדיין</div>`;
  box.innerHTML='<div class="adminhead">\u2705 אושרו אוטומטית ('+ok.length+')</div>'+rows(ok,false)+
   '<div class="adminhead">\u274C לא אומתו — ממתינים לך ('+no.length+')</div>'+rows(no,true);
  box.querySelectorAll('.okbtn').forEach(b=>b.onclick=()=>
-  approveSug(b.dataset.n,b.dataset.a,b.dataset.c,b));
+  approveSug(b.dataset.n,b.dataset.a,b.dataset.c,b,b.dataset.ad));
 }
 function paintList(){
  const qn=st.q.trim().toLowerCase();
@@ -1571,14 +1592,15 @@ el('f-send').onclick=async()=>{
   if(busy)return;busy=true;el('f-send').disabled=true;
   el('f-prog').textContent=T('prog');
   let hit=null,failed=false;
-  try{hit=await osmCheck(n,a,c)}catch(e){failed=true}
+  const addr=(el('f-addr')&&el('f-addr').value.trim())||'';
+  try{hit=await osmCheck(n,a,c,addr)}catch(e){failed=true}
   if(hit){
    const ok=await apiSend(n,'place|'+a+'|'+c+'|'+hit.lat+'|'+hit.lng,0,0);
    busy=false;el('f-send').disabled=false;el('f-prog').textContent='';
-   if(ok){el('f-name').value='';el('f-area').value='';closeAll();toast(T('tAdd'));setTimeout(apiLoad,900)}
+   if(ok){el('f-name').value='';el('f-area').value='';if(el('f-addr'))el('f-addr').value='';closeAll();toast(T('tAdd'));setTimeout(apiLoad,900)}
    else el('f-err').textContent=T('eSend');
    return}
-  const sent=await apiSend(n,'add|'+a+'|'+c,0,0);
+  const sent=await apiSend(n,'add|'+a+'|'+c+(addr?'|'+addr.replace(/\|/g,' '):''),0,0);
   busy=false;el('f-send').disabled=false;el('f-prog').textContent='';
   if(sent){el('f-name').value='';el('f-area').value='';closeAll();
    toast(failed?T('tSug'):T('tNoFind'))}
