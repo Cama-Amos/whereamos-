@@ -895,7 +895,7 @@ function paintAreas(){const as=[...new Set(all().map(v=>v.a))].sort((a,b)=>a.loc
 function paintList(){
  let rows=all().filter(v=>(st.cat==='all'||v.c===st.cat)&&(st.area==='all'||v.a===st.area)&&(!st.fav||isFav(v.id))).map(v=>({v,...level(v)}));
  const near=(v)=>{const c=xy(v);return mePos&&c?dist(mePos,c):1e9};
- rows.sort((a,b)=>(isPromo(b.v)?1:0)-(isPromo(a.v)?1:0)||(st.sort==='near'?near(a.v)-near(b.v):st.sort?a.p-b.p:a.v.n.localeCompare(b.v.n,'he')));
+ rows.sort((a,b)=>(isPromo(b.v)?1:0)-(isPromo(a.v)?1:0)||(myAge?(fitsMe(b.v)?1:0)-(fitsMe(a.v)?1:0):0)||(st.sort==='near'?near(a.v)-near(b.v):st.sort?a.p-b.p:a.v.n.localeCompare(b.v.n,'he')));
  el('list').innerHTML=rows.length?rows.map(({v,p,src,closed})=>{const l=lvl(p),o=hoursOf(v);return `
  <button class="card" data-id="${esc(v.id)}" data-closed="${closed?1:0}">
   <div class="chead"><span class="star${isFav(v.id)?' on':''}" data-fav="${esc(v.id)}">${isFav(v.id)?'★':'☆'}</span><div class="cname">${esc(v.n)}</div>${isPromo(v)?`<span class="promo">${esc(T('promo'))}</span>`:''}${myAge&&fitsMe(v)?`<span class="fits">${esc(T('fits'))}</span>`:''}${isMinor()&&ADULT.indexOf(v.c)>=0?`<span class="adult">${esc(T('a18'))}</span>`:''}${v.id[0]==='p'?'<span class="new">חדש</span>':''}${closed?`<span class="shut">${esc(T('shut'))}</span>`:''}<div class="carea">${esc(v.a)}</div></div>
